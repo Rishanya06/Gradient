@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Company Verification | GRADIENT{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold gradient-text">Company Verification</h2>
+        <p class="text-muted mb-0">
+            Review and approve company registration requests.
+        </p>
+    </div>
+
+    <a href="{{ url_for('admin.dashboard') }}"
+       class="btn btn-outline-secondary mt-2">
+        Back to dashboard
+    </a>
+</div>
+
+{% if companies %}
+    <div class="row g-4">
+        {% for company in companies %}
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="d-flex flex-wrap justify-content-between">
+                            <div>
+                                <h5 class="fw-bold">
+                                    {{ company.company_name }}
+                                </h5>
+                                <p class="text-muted mb-1">
+                                    Contact: {{ company.user.full_name }}
+                                </p>
+                                <p class="text-muted mb-1">
+                                    Email: {{ company.user.email }}
+                                </p>
+                                <p class="text-muted mb-1">
+                                    Industry: {{ company.industry }}
+                                </p>
+                                {% if company.website %}
+                                    <p class="mb-1">
+                                        Website:
+                                        <a href="{{ company.website }}"
+                                           target="_blank"
+                                           rel="noopener noreferrer">
+                                            {{ company.website }}
+                                        </a>
+                                    </p>
+                                {% endif %}
+                                <p class="mt-2">
+                                    {{ company.description or
+                                       "No description supplied." }}
+                                </p>
+                            </div>
+
+                            <span class="badge bg-warning text-dark align-self-start">
+                                Pending
+                            </span>
+                        </div>
+
+                        <hr>
+
+                        <div class="d-flex gap-2">
+                            <form method="POST"
+                                  action="{{ url_for(
+                                      'admin.approve_company',
+                                      company_id=company.id
+                                  ) }}">
+                                <input type="hidden" name="csrf_token"
+                                       value="{{ csrf_token() }}">
+                                <button class="btn btn-success" type="submit">
+                                    Approve company
+                                </button>
+                            </form>
+
+                            <form method="POST"
+                                  action="{{ url_for(
+                                      'admin.reject_company',
+                                      company_id=company.id
+                                  ) }}">
+                                <input type="hidden" name="csrf_token"
+                                       value="{{ csrf_token() }}">
+                                <button class="btn btn-outline-danger"
+                                        type="submit">
+                                    Reject company
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card border-0 shadow-sm">
+        <div class="card-body text-center p-5">
+            <h5>No pending companies</h5>
+            <p class="text-muted mb-0">
+                All current company applications have been reviewed.
+            </p>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

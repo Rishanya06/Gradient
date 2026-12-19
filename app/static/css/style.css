@@ -1,0 +1,43 @@
+:root {
+    --gradient-primary: #5146d8;
+    --gradient-secondary: #7668ef;
+    --gradient-dark: #171735;
+}
+
+body {
+    min-height: 100vh;
+    background: #f5f6fc;
+    color: #20213a;
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+.gradient-navbar {
+    background: var(--gradient-dark);
+    padding: 16px 0;
+}
+
+.login-card {
+    border-radius: 18px;
+}
+
+.gradient-text {
+    color: var(--gradient-primary);
+    letter-spacing: 1px;
+}
+
+.btn-gradient {
+    background: linear-gradient(
+        110deg,
+        var(--gradient-primary),
+        var(--gradient-secondary)
+    );
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-weight: 600;
+}
+
+.btn-gradient:hover {
+    color: white;
+    filter: brightness(1.08);
+}

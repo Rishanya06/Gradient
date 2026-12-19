@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Company Registration | GRADIENT{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm login-card">
+            <div class="card-body p-4 p-md-5">
+                <h2 class="gradient-text fw-bold">Company Registration</h2>
+                <p class="text-muted mb-4">
+                    Register your organization for campus recruitment.
+                </p>
+
+                <form method="POST">
+                    <input type="hidden" name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <h5 class="mb-3">Contact information</h5>
+
+                    <div class="mb-3">
+                        <label class="form-label">Contact person's name *</label>
+                        <input class="form-control" name="full_name"
+                               maxlength="120" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Official email *</label>
+                        <input class="form-control" type="email" name="email"
+                               maxlength="255" required>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Password *</label>
+                            <input class="form-control" type="password"
+                                   name="password" minlength="8" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Confirm password *</label>
+                            <input class="form-control" type="password"
+                                   name="confirm_password" minlength="8" required>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+                    <h5 class="mb-3">Organization information</h5>
+
+                    <div class="mb-3">
+                        <label class="form-label">Company name *</label>
+                        <input class="form-control" name="company_name"
+                               maxlength="180" required>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Industry *</label>
+                            <input class="form-control" name="industry"
+                                   placeholder="e.g. Semiconductor, IT" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Website</label>
+                            <input class="form-control" type="url" name="website"
+                                   placeholder="https://example.com">
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Company description</label>
+                        <textarea class="form-control" name="description"
+                                  rows="4" maxlength="3000"></textarea>
+                    </div>
+
+                    <div class="alert alert-info">
+                        Your account will remain pending until the placement
+                        cell verifies your organization.
+                    </div>
+
+                    <button type="submit" class="btn btn-gradient btn-lg w-100">
+                        Create Company Account
+                    </button>
+                </form>
+
+                <p class="text-center mt-4 mb-0">
+                    Already registered?
+                    <a href="{{ url_for('auth.login') }}">Sign in</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

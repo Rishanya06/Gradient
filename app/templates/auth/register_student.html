@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Student Registration | GRADIENT{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm login-card">
+            <div class="card-body p-4 p-md-5">
+                <h2 class="gradient-text fw-bold">Student Registration</h2>
+                <p class="text-muted mb-4">
+                    Create your account and academic profile.
+                </p>
+
+                <form method="POST">
+                    <input type="hidden" name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <h5 class="mb-3">Account information</h5>
+
+                    <div class="mb-3">
+                        <label class="form-label">Full name *</label>
+                        <input class="form-control" name="full_name"
+                               maxlength="120" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Email address *</label>
+                        <input class="form-control" type="email" name="email"
+                               maxlength="255" required>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Password *</label>
+                            <input class="form-control" type="password"
+                                   name="password" minlength="8" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Confirm password *</label>
+                            <input class="form-control" type="password"
+                                   name="confirm_password" minlength="8" required>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+                    <h5 class="mb-3">Academic information</h5>
+
+                    <div class="mb-3">
+                        <label class="form-label">Register number *</label>
+                        <input class="form-control" name="register_number"
+                               maxlength="40" required>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Department *</label>
+                            <input class="form-control" name="department"
+                                   placeholder="e.g. ECE" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Programme *</label>
+                            <input class="form-control" name="programme"
+                                   placeholder="e.g. B.Tech" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Academic year *</label>
+                            <select class="form-select" name="academic_year" required>
+                                <option value="">Select year</option>
+                                <option>First Year</option>
+                                <option>Second Year</option>
+                                <option>Third Year</option>
+                                <option>Fourth Year</option>
+                                <option>Fifth Year</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Graduation year *</label>
+                            <input class="form-control" type="number"
+                                   name="graduation_year" min="2020"
+                                   max="2040" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">CGPA (out of 10) *</label>
+                            <input class="form-control" type="number"
+                                   name="cgpa" min="0" max="10" step="0.01"
+                                   required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Active backlogs *</label>
+                            <input class="form-control" type="number"
+                                   name="active_backlogs" min="0"
+                                   value="0" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-gradient btn-lg w-100">
+                        Create Student Account
+                    </button>
+                </form>
+
+                <p class="text-center mt-4 mb-0">
+                    Already have an account?
+                    <a href="{{ url_for('auth.login') }}">Sign in</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
