@@ -5,4 +5,4 @@ Flask-WTF>=1.2,<2.0
 python-dotenv>=1.0,<2.0
 email-validator>=2.0,<3.0
 pytest>=8.0,<10.0
-\ngunicorn>=23,<24\n
+gunicorn>=23,<24
