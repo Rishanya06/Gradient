@@ -1,50 +1,162 @@
 {% extends "base.html" %}
 
-{% block title %}Placement Administration | GRADIENT{% endblock %}
+{% block title %}Admin Dashboard | GRADIENT{% endblock %}
 
 {% block content %}
-<div class="mb-4">
-    <h2 class="fw-bold gradient-text">Placement Administration</h2>
-    <p class="text-muted">
-        Manage institutional recruitment and company verification.
-    </p>
-</div>
+<div class="dashboard-shell admin-dashboard">
 
-<div class="row g-4 mb-4">
-    <div class="col-md-4">
-        <div class="card border-0 shadow-sm p-4">
-            <p class="text-muted mb-1">Pending companies</p>
-            <h2 class="fw-bold">{{ pending_count }}</h2>
+    <section class="dashboard-hero admin-hero">
+        <div class="hero-copy">
+            <span class="hero-eyebrow"><i class="bi bi-shield-lock"></i> ADMINISTRATION WORKSPACE</span>
+            <h1>Institution control centre</h1>
+            <p>Oversee company verification, opportunity moderation and campus career activity.</p>
+            <div class="hero-actions">
+                <a href="{{ url_for('admin.companies') }}" class="btn hero-primary">
+                    Review companies <i class="bi bi-arrow-up-right"></i>
+                </a>
+                <a href="{{ url_for('admin.opportunities', status='pending') }}" class="btn hero-secondary">
+                    Review opportunities
+                </a>
+            </div>
         </div>
-    </div>
-
-    <div class="col-md-4">
-        <div class="card border-0 shadow-sm p-4">
-            <p class="text-muted mb-1">Verified companies</p>
-            <h2 class="fw-bold text-success">{{ verified_count }}</h2>
+        <div class="hero-art admin-art" aria-hidden="true">
+            <div class="hero-orbit orbit-one"></div>
+            <div class="hero-orbit orbit-two"></div>
+            <div class="hero-icon"><i class="bi bi-shield-check"></i></div>
+            <span class="floating-icon float-one"><i class="bi bi-building-check"></i></span>
+            <span class="floating-icon float-two"><i class="bi bi-clipboard-check"></i></span>
+            <span class="floating-icon float-three"><i class="bi bi-bar-chart-fill"></i></span>
         </div>
-    </div>
+    </section>
 
-    <div class="col-md-4">
-        <div class="card border-0 shadow-sm p-4">
-            <p class="text-muted mb-1">Rejected companies</p>
-            <h2 class="fw-bold text-danger">{{ rejected_count }}</h2>
+    <section class="dashboard-section">
+        <div class="section-heading">
+            <div>
+                <span class="section-kicker">PLATFORM MONITORING</span>
+                <h2>Verification overview</h2>
+                <p>Track company registrations and opportunity moderation.</p>
+            </div>
         </div>
-    </div>
-</div>
 
-<div class="card border-0 shadow-sm">
-    <div class="card-body p-4">
-        <h5 class="fw-bold">Company verification</h5>
-        <p class="text-muted">
-            Review organizations before allowing them to participate in
-            campus recruitment.
-        </p>
+        <div class="dashboard-stat-grid admin-stat-grid">
+            <article class="dashboard-stat-card">
+                <span class="stat-icon orange"><i class="bi bi-hourglass-split"></i></span>
+                <span class="stat-label">Pending companies</span>
+                <strong class="stat-value">{{ pending_count|default(0) }}</strong>
+                <span class="stat-note">Awaiting administrator review</span>
+            </article>
+            <article class="dashboard-stat-card">
+                <span class="stat-icon green"><i class="bi bi-building-check"></i></span>
+                <span class="stat-label">Verified companies</span>
+                <strong class="stat-value">{{ verified_count|default(0) }}</strong>
+                <span class="stat-note">Approved recruiter accounts</span>
+            </article>
+            <article class="dashboard-stat-card">
+                <span class="stat-icon red"><i class="bi bi-building-x"></i></span>
+                <span class="stat-label">Rejected companies</span>
+                <strong class="stat-value">{{ rejected_count|default(0) }}</strong>
+                <span class="stat-note">Registrations not approved</span>
+            </article>
+        </div>
+    </section>
 
-        <a href="{{ url_for('admin.companies') }}"
-           class="btn btn-gradient">
-            Review pending companies
-        </a>
-    </div>
+    <section class="dashboard-section">
+        <div class="section-heading">
+            <div>
+                <span class="section-kicker">OPPORTUNITY MODERATION</span>
+                <h2>Publication pipeline</h2>
+                <p>Review roles before they become visible to students.</p>
+            </div>
+            <a class="section-link" href="{{ url_for('admin.opportunities', status='pending') }}">Open moderation <i class="bi bi-arrow-right"></i></a>
+        </div>
+
+        <div class="dashboard-stat-grid">
+            <article class="dashboard-stat-card">
+                <span class="stat-icon orange"><i class="bi bi-clock-history"></i></span>
+                <span class="stat-label">Pending review</span>
+                <strong class="stat-value">{{ pending_opportunity_count|default(0) }}</strong>
+                <span class="stat-note">Awaiting publication approval</span>
+            </article>
+            <article class="dashboard-stat-card">
+                <span class="stat-icon green"><i class="bi bi-check2-circle"></i></span>
+                <span class="stat-label">Approved opportunities</span>
+                <strong class="stat-value">{{ approved_opportunity_count|default(0) }}</strong>
+                <span class="stat-note">Approved for student access</span>
+            </article>
+            <article class="dashboard-stat-card">
+                <span class="stat-icon red"><i class="bi bi-x-circle"></i></span>
+                <span class="stat-label">Rejected opportunities</span>
+                <strong class="stat-value">{{ rejected_opportunity_count|default(0) }}</strong>
+                <span class="stat-note">Not approved for publication</span>
+            </article>
+        </div>
+    </section>
+
+    <section class="dashboard-section">
+        <div class="section-heading">
+            <div>
+                <span class="section-kicker">ADMINISTRATION TOOLS</span>
+                <h2>Manage the platform</h2>
+                <p>Access the key areas of campus engagement and recruitment.</p>
+            </div>
+        </div>
+
+        <div class="dashboard-action-grid admin-action-grid">
+            <a class="dashboard-action-card" href="{{ url_for('admin.companies') }}">
+                <span class="action-icon purple"><i class="bi bi-buildings"></i></span>
+                <strong>Company verification</strong>
+                <span>Review and manage company registrations.</span>
+                <i class="bi bi-arrow-up-right action-arrow"></i>
+            </a>
+            <a class="dashboard-action-card" href="{{ url_for('admin.opportunities', status='pending') }}">
+                <span class="action-icon orange"><i class="bi bi-clipboard2-check"></i></span>
+                <strong>Opportunity moderation</strong>
+                <span>Approve or reject submitted opportunities.</span>
+                <i class="bi bi-arrow-up-right action-arrow"></i>
+            </a>
+            <a class="dashboard-action-card" href="{{ url_for('admin.student_management') }}">
+                <span class="action-icon blue"><i class="bi bi-mortarboard"></i></span>
+                <strong>Student management</strong>
+                <span>View and manage student records.</span>
+                <i class="bi bi-arrow-up-right action-arrow"></i>
+            </a>
+            <a class="dashboard-action-card" href="{{ url_for('admin.company_directory') }}">
+                <span class="action-icon green"><i class="bi bi-building"></i></span>
+                <strong>Company directory</strong>
+                <span>Browse registered companies.</span>
+                <i class="bi bi-arrow-up-right action-arrow"></i>
+            </a>
+            <a class="dashboard-action-card" href="{{ url_for('admin.analytics') }}">
+                <span class="action-icon pink"><i class="bi bi-graph-up"></i></span>
+                <strong>Placement analytics</strong>
+                <span>Review institutional placement insights.</span>
+                <i class="bi bi-arrow-up-right action-arrow"></i>
+            </a>
+            <a class="dashboard-action-card" href="{{ url_for('admin.skill_reviews') }}">
+                <span class="action-icon gold"><i class="bi bi-patch-check"></i></span>
+                <strong>Skill verification</strong>
+                <span>Review submitted student skill evidence.</span>
+                <i class="bi bi-arrow-up-right action-arrow"></i>
+            </a>
+            <a class="dashboard-action-card" href="{{ url_for('admin.assessment_management') }}">
+                <span class="action-icon purple"><i class="bi bi-card-checklist"></i></span>
+                <strong>Assessments</strong>
+                <span>Manage student assessments.</span>
+                <i class="bi bi-arrow-up-right action-arrow"></i>
+            </a>
+            <a class="dashboard-action-card" href="{{ url_for('admin.events_management') }}">
+                <span class="action-icon blue"><i class="bi bi-calendar-event"></i></span>
+                <strong>Campus events</strong>
+                <span>Manage campus events and participation.</span>
+                <i class="bi bi-arrow-up-right action-arrow"></i>
+            </a>
+            <a class="dashboard-action-card" href="{{ url_for('admin.achievements_management') }}">
+                <span class="action-icon orange"><i class="bi bi-trophy"></i></span>
+                <strong>Achievements</strong>
+                <span>Manage achievement and badge programmes.</span>
+                <i class="bi bi-arrow-up-right action-arrow"></i>
+            </a>
+        </div>
+    </section>
 </div>
 {% endblock %}

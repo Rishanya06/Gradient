@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Skill Passport | GRADIENT{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">My Skill Passport</h2>
+            <p class="text-muted mb-0">Document your skills and submit evidence for verification.</p>
+        </div>
+        <span class="badge text-bg-primary">{{ skills|length }} skills</span>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm p-4">
+                <h5 class="fw-bold mb-3">Add a skill</h5>
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label class="form-label" for="skill_name">Skill name</label>
+                        <input class="form-control" id="skill_name" name="skill_name"
+                               maxlength="100" required placeholder="e.g. Verilog">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="category">Category</label>
+                        <select class="form-select" id="category" name="category">
+                            <option value="technical">Technical</option>
+                            <option value="software">Software</option>
+                            <option value="hardware">Hardware</option>
+                            <option value="professional">Professional</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="proficiency">Proficiency</label>
+                        <select class="form-select" id="proficiency" name="proficiency" required>
+                            <option value="">Choose level</option>
+                            <option value="beginner">Beginner</option>
+                            <option value="intermediate">Intermediate</option>
+                            <option value="advanced">Advanced</option>
+                            <option value="expert">Expert</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="years_experience">Years of experience</label>
+                        <input class="form-control" type="number" min="0" max="50"
+                               step="0.5" value="0" id="years_experience"
+                               name="years_experience">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="evidence_type">Evidence type</label>
+                        <select class="form-select" id="evidence_type" name="evidence_type">
+                            <option value="portfolio">Portfolio</option>
+                            <option value="certificate">Certificate</option>
+                            <option value="project">Project</option>
+                            <option value="assessment">Assessment</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="evidence_url">Evidence URL (HTTPS)</label>
+                        <input class="form-control" type="url" id="evidence_url"
+                               name="evidence_url" placeholder="https://...">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="description">Description</label>
+                        <textarea class="form-control" id="description" name="description"
+                                  maxlength="1000" rows="3"></textarea>
+                    </div>
+                    <button class="btn btn-primary w-100" type="submit">Add to Skill Passport</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            {% for skill in skills %}
+            <div class="card border-0 shadow-sm p-3 mb-3">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                    <div>
+                        <h5 class="fw-bold mb-1">{{ skill.skill_name }}</h5>
+                        <span class="text-muted small">{{ skill.category|title }} · {{ skill.proficiency|title }}</span>
+                    </div>
+                    {% if skill.verification_status == 'verified' %}
+                        <span class="badge text-bg-success">Verified</span>
+                    {% elif skill.verification_status == 'rejected' %}
+                        <span class="badge text-bg-danger">Needs revision</span>
+                    {% else %}
+                        <span class="badge text-bg-warning">Pending review</span>
+                    {% endif %}
+                </div>
+                {% if skill.description %}<p class="mt-2 mb-2">{{ skill.description }}</p>{% endif %}
+                <div class="small text-muted mb-2">
+                    {{ skill.years_experience }} years experience · {{ skill.evidence_type|title }}
+                </div>
+                {% if skill.evidence_url %}
+                    <a href="{{ skill.evidence_url }}" target="_blank" rel="noopener noreferrer">View evidence</a>
+                {% endif %}
+                {% if skill.verification_note %}
+                    <p class="small mt-2 mb-0">Reviewer note: {{ skill.verification_note }}</p>
+                {% endif %}
+                <form method="POST" action="{{ url_for('student.delete_skill', skill_id=skill.id) }}"
+                      class="mt-3" onsubmit="return confirm('Remove this skill?')">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-sm btn-outline-danger">Remove skill</button>
+                </form>
+            </div>
+            {% else %}
+            <div class="card border-0 shadow-sm p-4 text-center">
+                <h5 class="fw-bold">Your Skill Passport is waiting to be built</h5>
+                <p class="text-muted mb-0">Add your skills and supporting evidence to get started.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

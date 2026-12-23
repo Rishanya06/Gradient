@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Technical Assessments | GRADIENT{% endblock %}
+{% block content %}
+<div class="container py-4"><h2 class="fw-bold">Technical Assessments</h2><p class="text-muted">Test your knowledge and build verified credentials.</p>
+{% for item in assessments %}
+<div class="card border-0 shadow-sm p-4 mb-3">
+<div class="d-flex justify-content-between flex-wrap gap-2"><div><h5 class="fw-bold">{{ item.title }}</h5><p class="text-muted">{{ item.description }}</p><small>{{ item.category }} · {{ item.difficulty|title }} · {{ item.duration_minutes }} min · {{ item.questions|length }} questions</small></div><span class="badge text-bg-primary">{{ item.pass_percentage }}% to pass</span></div>
+{% set used = counts.get(item.id,0) %}
+<p class="small text-muted mt-2">Attempts used: {{ used }} / {{ item.max_attempts }}</p>
+{% if used < item.max_attempts %}<form method="POST" action="{{ url_for('student.start_assessment', assessment_id=item.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-primary">Start assessment</button></form>{% else %}<span class="badge text-bg-secondary">Attempt limit reached</span>{% endif %}
+{% if latest.get(item.id) %}<a class="mt-2" href="{{ url_for('student.assessment_result', attempt_id=latest[item.id].id) }}">View latest attempt</a>{% endif %}
+</div>
+{% else %}<p class="text-muted">No published assessments are available right now.</p>{% endfor %}
+</div>
+{% endblock %}

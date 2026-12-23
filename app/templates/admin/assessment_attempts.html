@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Assessment Attempts | GRADIENT{% endblock %}
+{% block content %}
+<div class="container py-4"><h2 class="fw-bold">Assessment Attempts</h2>
+{% for attempt in attempts %}
+<div class="card border-0 shadow-sm p-3 mb-2">
+<div class="d-flex flex-wrap justify-content-between gap-2">
+<div><strong>{{ attempt.assessment.title }}</strong><div class="small text-muted">{{ attempt.student.user.full_name }} · Attempt {{ attempt.attempt_number }}</div></div>
+<div><span class="badge text-bg-secondary">{{ attempt.status|replace('_',' ')|title }}</span>
+{% if attempt.score is not none %}<strong class="ms-2">{{ attempt.score }}/{{ attempt.total_marks }}</strong>{% endif %}</div>
+</div>
+{% if attempt.status in ['manual_review','graded'] %}<a class="btn btn-sm btn-outline-primary mt-2 align-self-start" href="{{ url_for('admin.grade_assessment_attempt', attempt_id=attempt.id) }}">Review / grade</a>{% endif %}
+</div>
+{% else %}<p class="text-muted">No attempts yet.</p>{% endfor %}
+</div>
+{% endblock %}

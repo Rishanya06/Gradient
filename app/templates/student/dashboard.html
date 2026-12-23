@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard | GRADIENT{% endblock %}
+
+{% block content %}
+<div class="dashboard-shell student-dashboard">
+
+    <section class="dashboard-hero student-hero">
+        <div class="hero-copy">
+            <span class="hero-eyebrow"><i class="bi bi-stars"></i> STUDENT WORKSPACE · Student portal</span>
+            <h1>Welcome back, {{ current_user.full_name }}!</h1>
+            <p>Your next opportunity starts with the progress you make today.</p>
+            <div class="hero-actions">
+                <a href="{{ url_for('student.opportunities') }}" class="btn hero-primary">
+                    Explore opportunities <i class="bi bi-arrow-up-right"></i>
+                </a>
+                <a href="{{ url_for('student.profile') }}" class="btn hero-secondary">
+                    Update profile
+                </a>
+            </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+            <div class="hero-orbit orbit-one"></div>
+            <div class="hero-orbit orbit-two"></div>
+            <div class="hero-icon"><i class="bi bi-mortarboard-fill"></i></div>
+            <span class="floating-icon float-one"><i class="bi bi-briefcase-fill"></i></span>
+            <span class="floating-icon float-two"><i class="bi bi-lightning-charge-fill"></i></span>
+            <span class="floating-icon float-three"><i class="bi bi-award-fill"></i></span>
+        </div>
+    </section>
+
+    <section class="dashboard-section">
+        <div class="section-heading">
+            <div>
+                <span class="section-kicker">YOUR PROFILE</span>
+                <h2>Your academic snapshot</h2>
+                <p>A quick look at your current academic information.</p>
+            </div>
+            <a class="section-link" href="{{ url_for('student.profile') }}">Edit profile <i class="bi bi-arrow-right"></i></a>
+        </div>
+
+        <div class="dashboard-stat-grid student-stat-grid">
+            <article class="dashboard-stat-card">
+                <span class="stat-icon purple"><i class="bi bi-mortarboard"></i></span>
+                <span class="stat-label">Programme</span>
+                <strong class="stat-value">{{ profile.programme or 'Not added' }}</strong>
+                <span class="stat-note">{{ profile.department or 'Department not added' }}</span>
+            </article>
+            <article class="dashboard-stat-card">
+                <span class="stat-icon blue"><i class="bi bi-calendar3"></i></span>
+                <span class="stat-label">Academic year</span>
+                <strong class="stat-value">{{ profile.academic_year or 'Not added' }}</strong>
+                <span class="stat-note">Graduation: {{ profile.graduation_year or 'Not added' }}</span>
+            </article>
+            <article class="dashboard-stat-card">
+                <span class="stat-icon green"><i class="bi bi-graph-up-arrow"></i></span>
+                <span class="stat-label">CGPA</span>
+                <strong class="stat-value">{{ profile.cgpa if profile.cgpa is not none else 'Not added' }}</strong>
+                <span class="stat-note">Keep your academic record updated</span>
+            </article>
+            <article class="dashboard-stat-card">
+                <span class="stat-icon orange"><i class="bi bi-journal-check"></i></span>
+                <span class="stat-label">Active backlogs</span>
+                <strong class="stat-value">{{ profile.active_backlogs if profile.active_backlogs is not none else 'Not added' }}</strong>
+                <span class="stat-note">Eligibility information</span>
+            </article>
+        </div>
+    </section>
+
+    <section class="dashboard-main-grid">
+        <article class="dashboard-panel profile-progress-panel">
+            <div class="panel-heading">
+                <div>
+                    <span class="section-kicker">BUILD YOUR PRESENCE</span>
+                    <h2>Profile completion</h2>
+                </div>
+                <span class="panel-icon"><i class="bi bi-person-check"></i></span>
+            </div>
+            <div class="completion-display">
+                <div class="completion-ring" style="--completion: {{ completion|default(0)|int }}%;">
+                    <div class="completion-ring-inner">
+                        <strong>{{ completion|default(0)|int }}%</strong>
+                        <span>complete</span>
+                    </div>
+                </div>
+                <div class="completion-copy">
+                    <strong>Make your profile recruiter-ready</strong>
+                    <p>A complete profile helps recruiters understand your education, skills and experience.</p>
+                    <a href="{{ url_for('student.profile') }}" class="text-action">Complete your profile <i class="bi bi-arrow-right"></i></a>
+                </div>
+            </div>
+        </article>
+
+        <article class="dashboard-panel">
+            <div class="panel-heading">
+                <div>
+                    <span class="section-kicker">CAREER PREFERENCES</span>
+                    <h2>Your interests</h2>
+                </div>
+                <span class="panel-icon"><i class="bi bi-compass"></i></span>
+            </div>
+            <div class="preference-list">
+                <div class="preference-row">
+                    <span class="preference-symbol"><i class="bi bi-laptop"></i></span>
+                    <div><small>Preferred work mode</small><strong>{{ details.preferred_work_mode or 'Not specified' }}</strong></div>
+                </div>
+                <div class="preference-row">
+                    <span class="preference-symbol"><i class="bi bi-code-slash"></i></span>
+                    <div><small>Technical skills</small><strong>{{ details.technical_skills or 'Add your technical skills' }}</strong></div>
+                </div>
+                <div class="preference-row">
+                    <span class="preference-symbol"><i class="bi bi-heart"></i></span>
+                    <div><small>Areas of interest</small><strong>{{ details.interests or 'Add your interests' }}</strong></div>
+                </div>
+            </div>
+        </article>
+    </section>
+
+    <section class="dashboard-section">
+        <div class="section-heading">
+            <div>
+                <span class="section-kicker">TAKE THE NEXT STEP</span>
+                <h2>Your career toolkit</h2>
+                <p>Keep your profile, experience and credentials ready for recruiters.</p>
+            </div>
+        </div>
+
+        <div class="dashboard-action-grid">
+            <a class="dashboard-action-card" href="{{ url_for('student.projects') }}">
+                <span class="action-icon purple"><i class="bi bi-kanban"></i></span>
+                <strong>Projects</strong>
+                <span>Showcase the work you have built.</span>
+                <i class="bi bi-arrow-up-right action-arrow"></i>
+            </a>
+            <a class="dashboard-action-card" href="{{ url_for('student.experience') }}">
+                <span class="action-icon blue"><i class="bi bi-briefcase"></i></span>
+                <strong>Experience</strong>
+                <span>Add internships and professional experience.</span>
+                <i class="bi bi-arrow-up-right action-arrow"></i>
+            </a>
+            <a class="dashboard-action-card" href="{{ url_for('student.manage_resume') }}">
+                <span class="action-icon green"><i class="bi bi-file-earmark-person"></i></span>
+                <strong>My resume</strong>
+                <span>Manage the resume you share with recruiters.</span>
+                <i class="bi bi-arrow-up-right action-arrow"></i>
+            </a>
+            <a class="dashboard-action-card" href="{{ url_for('student.skill_passport') }}">
+                <span class="action-icon orange"><i class="bi bi-patch-check"></i></span>
+                <strong>Skill Passport</strong>
+                <span>View your skills and verification status.</span>
+                <i class="bi bi-arrow-up-right action-arrow"></i>
+            </a>
+            <a class="dashboard-action-card" href="{{ url_for('student.available_assessments') }}">
+                <span class="action-icon pink"><i class="bi bi-clipboard2-check"></i></span>
+                <strong>Assessments</strong>
+                <span>Attempt assessments and build credentials.</span>
+                <i class="bi bi-arrow-up-right action-arrow"></i>
+            </a>
+            <a class="dashboard-action-card" href="{{ url_for('student.my_achievements') }}">
+                <span class="action-icon gold"><i class="bi bi-trophy"></i></span>
+                <strong>Achievements</strong>
+                <span>Explore your campus achievements and badges.</span>
+                <i class="bi bi-arrow-up-right action-arrow"></i>
+            </a>
+        </div>
+    </section>
+
+    <section class="dashboard-bottom-grid">
+        <article class="dashboard-panel">
+            <div class="panel-heading">
+                <div>
+                    <span class="section-kicker">CAMPUS LIFE</span>
+                    <h2>Stay involved</h2>
+                </div>
+                <span class="panel-icon"><i class="bi bi-calendar-event"></i></span>
+            </div>
+            <p class="panel-description">Discover campus activities, participate in events and stay connected with your institution.</p>
+            <a href="{{ url_for('student.campus_events') }}" class="panel-button">Explore campus events <i class="bi bi-arrow-right"></i></a>
+        </article>
+        <article class="dashboard-panel opportunity-panel">
+            <span class="section-kicker">YOUR NEXT CHAPTER</span>
+            <h2>Ready to find your opportunity?</h2>
+            <p>Explore internships and full-time roles, then check the eligibility requirements before applying.</p>
+            <a href="{{ url_for('student.opportunities') }}" class="btn hero-primary">Browse opportunities <i class="bi bi-arrow-up-right"></i></a>
+        </article>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">My Applications</h2>
+            <p class="text-muted mb-0">Track your internship and job applications.</p>
+        </div>
+        <a href="{{ url_for('student.opportunities') }}" class="btn btn-outline-primary">
+            Explore Opportunities
+        </a>
+    </div>
+
+    {% if applications %}
+        <div class="row g-3">
+            {% for application in applications %}
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <div class="d-flex flex-wrap justify-content-between gap-3">
+                                <div>
+                                    <h5 class="fw-bold mb-1">
+                                        {{ application.opportunity.title }}
+                                    </h5>
+                                    <p class="text-muted mb-2">
+                                        {{ application.opportunity.company.company_name }}
+                                    </p>
+                                    <small class="text-muted">
+                                        Applied on:
+                                        {{ application.submitted_at.strftime('%d %b %Y') }}
+                                    </small>
+                                </div>
+
+                                <div class="text-end">
+                                    {% set status_colors = {
+                                        'submitted': 'primary',
+                                        'under_review': 'info',
+                                        'shortlisted': 'success',
+                                        'rejected': 'danger',
+                                        'selected': 'success',
+                                        'withdrawn': 'secondary'
+                                    } %}
+                                    <span class="badge text-bg-{{ status_colors.get(application.status, 'secondary') }}">
+                                        {{ application.status.replace('_', ' ')|title }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            {% if application.cover_letter %}
+                                <div class="mt-3">
+                                    <strong>Cover letter</strong>
+                                    <p class="text-muted mb-0">
+                                        {{ application.cover_letter }}
+                                    </p>
+                                </div>
+                            {% endif %}
+
+                            {% if application.resume_storage_name %}
+                                <div class="mt-3">
+                                    <strong>Submitted resume</strong>
+                                    <p class="text-muted small mb-0">
+                                        {{ application.resume_original_filename or 'Resume.pdf' }}
+                                    </p>
+                                </div>
+                            {% endif %}
+
+                            <div class="d-flex flex-wrap gap-2 mt-3">
+                                <a
+                                    href="{{ url_for('student.opportunity_detail', opportunity_id=application.opportunity_id) }}"
+                                    class="btn btn-sm btn-outline-primary">
+                                    View Opportunity
+                                </a>
+
+                                {% if application.status == 'submitted' %}
+                                    <form
+                                        method="POST"
+                                        action="{{ url_for('student.withdraw_application', application_id=application.id) }}"
+                                        onsubmit="return confirm('Are you sure you want to withdraw this application?');">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            Withdraw Application
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <h5 class="fw-bold">No applications yet</h5>
+                <p class="text-muted">
+                    Explore approved opportunities and submit your first application.
+                </p>
+                <a href="{{ url_for('student.opportunities') }}" class="btn btn-primary">
+                    Browse Opportunities
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

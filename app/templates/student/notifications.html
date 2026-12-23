@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Notifications | GRADIENT{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="mb-4">
+        <p class="text-uppercase text-muted small mb-1">Student portal</p>
+        <h2 class="fw-bold mb-1">Notifications</h2>
+        <p class="text-muted mb-0">Updates about your recruitment activities.</p>
+    </div>
+
+    {% for notification in notifications %}
+    <div class="card border-0 shadow-sm p-3 mb-3
+                {% if not notification.is_read %}border-start border-primary border-4{% endif %}">
+        <div class="d-flex flex-wrap justify-content-between gap-2">
+            <div>
+                <h6 class="fw-bold mb-1">{{ notification.title }}</h6>
+                <p class="mb-1">{{ notification.message }}</p>
+                <small class="text-muted">{{ notification.created_at.strftime("%d %b %Y, %I:%M %p") }}</small>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                {% if not notification.is_read %}
+                <span class="badge text-bg-primary">New</span>
+                <form method="POST"
+                      action="{{ url_for('student.mark_notification_read', notification_id=notification.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-sm btn-outline-secondary" type="submit">Mark read</button>
+                </form>
+                {% endif %}
+                {% if notification.category == "interview" %}
+                <a class="btn btn-sm btn-outline-primary" href="{{ url_for('student.interviews') }}">View</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="card border-0 shadow-sm p-5 text-center">
+        <h5 class="fw-bold">You're all caught up</h5>
+        <p class="text-muted mb-0">New updates will appear here.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

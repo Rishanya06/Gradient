@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Assessment in Progress | GRADIENT{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width:900px">
+<div class="d-flex justify-content-between flex-wrap gap-2"><h2 class="fw-bold">{{ attempt.assessment.title }}</h2><div class="badge text-bg-danger fs-6" id="timer">Loading timer…</div></div>
+{% if attempt.assessment.instructions %}<div class="alert alert-info">{{ attempt.assessment.instructions }}</div>{% endif %}
+<form method="POST" id="assessmentForm"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{% for q in questions %}
+<div class="card border-0 shadow-sm p-4 mb-3">
+<div class="d-flex justify-content-between"><h5>Question {{ loop.index }}</h5><span class="text-muted">{{ q.marks }} marks</span></div>
+<p>{{ q.question_text }}</p>
+{% if q.question_type == 'mcq' %}
+{% for key,value in q.options_json|from_json|dictsort %}
+<label class="d-block border rounded p-2 mb-2"><input type="radio" name="answer_{{ q.id }}" value="{{ key }}" required> {{ key }}. {{ value }}</label>
+{% endfor %}
+{% else %}
+<textarea class="form-control" name="answer_{{ q.id }}" rows="5" maxlength="10000" placeholder="Write your answer"></textarea>
+{% endif %}
+</div>
+{% endfor %}
+<button class="btn btn-success btn-lg" onclick="return confirm('Submit your assessment? You cannot change answers afterwards.')">Submit assessment</button>
+</form>
+</div>
+<script>
+(() => {
+ const deadline = new Date("{{ attempt.deadline_at.isoformat() }}Z").getTime();
+ const timer = document.getElementById("timer");
+ const form = document.getElementById("assessmentForm");
+ let submitted = false;
+ function tick() {
+   const remaining = Math.max(0, Math.floor((deadline-Date.now())/1000));
+   const minutes = Math.floor(remaining/60);
+   const seconds = remaining%60;
+   timer.textContent = `${minutes}:${String(seconds).padStart(2,'0')}`;
+   if (remaining <= 0 && !submitted) {
+     submitted = true;
+     form.submit();
+   }
+ }
+ tick();
+ setInterval(tick,1000);
+ form.addEventListener("submit", () => { submitted = true; });
+})();
+</script>
+{% endblock %}

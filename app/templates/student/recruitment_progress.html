@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Recruitment Progress | GRADIENT{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <h2>My Recruitment Progress</h2>
+    <p class="text-muted mb-4">
+        Track your applications and progress through recruiter selection rounds.
+    </p>
+
+    {% for item in progress_items %}
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between flex-wrap gap-2">
+                <div>
+                    <h5 class="mb-1">{{ item.opportunity.title }}</h5>
+                    <p class="text-muted mb-2">
+                        Application #{{ item.application.id }}
+                    </p>
+                </div>
+                <span class="badge bg-primary align-self-start">
+                    {{ item.application.status.replace('_', ' ')|title }}
+                </span>
+            </div>
+
+            {% if item.rounds %}
+            <div class="mt-3">
+                {% for round_item in item.rounds %}
+                {% set evaluation = item.evaluations.get(round_item.id) %}
+                <div class="border rounded p-3 mb-2">
+                    <div class="d-flex justify-content-between flex-wrap gap-2">
+                        <div>
+                            <strong>Round {{ round_item.position }}: {{ round_item.title }}</strong>
+                            <div class="text-muted small">
+                                {{ round_item.round_type.replace('_', ' ')|title }}
+                            </div>
+                        </div>
+                        <span class="badge
+                            {% if evaluation and evaluation.decision in ['passed','shortlisted','selected'] %}bg-success
+                            {% elif evaluation and evaluation.decision in ['failed','rejected'] %}bg-danger
+                            {% elif evaluation and evaluation.decision == 'on_hold' %}bg-warning text-dark
+                            {% else %}bg-secondary{% endif %}">
+                            {{ evaluation.decision.replace('_', ' ')|title if evaluation else 'Awaiting update' }}
+                        </span>
+                    </div>
+                    {% if evaluation %}
+                        {% if evaluation.score is not none and evaluation.maximum_score %}
+                        <p class="small mt-2 mb-1">
+                            Score: {{ evaluation.score }} / {{ evaluation.maximum_score }}
+                        </p>
+                        {% endif %}
+                        {% if evaluation.feedback %}
+                        <p class="small mb-0 mt-2">{{ evaluation.feedback }}</p>
+                        {% endif %}
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted mt-3 mb-0">
+                The recruiter has not published any recruitment rounds yet.
+            </p>
+            {% endif %}
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        You have not submitted any applications yet.
+        <a href="{{ url_for('student.opportunities') }}">Explore opportunities</a>.
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

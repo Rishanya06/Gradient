@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Recruitment Rounds | GRADIENT{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div>
+            <h2>Recruitment Pipeline</h2>
+            <p class="text-muted mb-0">{{ opportunity.title }}</p>
+        </div>
+        <a href="{{ url_for('company.applicants') }}" class="btn btn-outline-secondary">
+            Applicants
+        </a>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <h5 class="mb-3">Create a recruitment round</h5>
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        <label class="form-label">Round title</label>
+                        <input class="form-control" name="title" maxlength="180"
+                               placeholder="Technical Interview" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Round type</label>
+                        <select class="form-select" name="round_type">
+                            <option value="aptitude">Aptitude</option>
+                            <option value="coding">Coding</option>
+                            <option value="technical">Technical</option>
+                            <option value="group_discussion">Group Discussion</option>
+                            <option value="technical_interview">Technical Interview</option>
+                            <option value="hr_interview">HR Interview</option>
+                            <option value="assessment">Assessment</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Position</label>
+                        <input type="number" class="form-control" name="position"
+                               min="1" value="{{ rounds|length + 1 }}" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Duration (min)</label>
+                        <input type="number" class="form-control" name="duration_minutes"
+                               min="1" max="1440" value="60" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Description / instructions</label>
+                        <textarea class="form-control" name="description" rows="2"
+                                  maxlength="5000"></textarea>
+                    </div>
+                    <div class="col-12">
+                        <button class="btn btn-primary" type="submit">Add round</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <h5 class="mb-3">Pipeline stages</h5>
+    {% for round_item in rounds %}
+    <div class="card shadow-sm border-0 mb-3">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                <div>
+                    <span class="badge bg-secondary">Round {{ round_item.position }}</span>
+                    <h5 class="mt-2 mb-1">{{ round_item.title }}</h5>
+                    <p class="text-muted mb-1">
+                        {{ round_item.round_type.replace('_', ' ')|title }}
+                        · {{ round_item.duration_minutes }} minutes
+                    </p>
+                    {% if round_item.description %}
+                    <p class="mb-0">{{ round_item.description }}</p>
+                    {% endif %}
+                </div>
+                <div class="text-end">
+                    <span class="badge
+                        {% if round_item.status == 'open' %}bg-success
+                        {% elif round_item.status == 'closed' %}bg-dark
+                        {% else %}bg-warning text-dark{% endif %}">
+                        {{ round_item.status|title }}
+                    </span>
+                    <div class="mt-2">
+                        <a class="btn btn-sm btn-outline-primary"
+                           href="{{ url_for('company.recruitment_round_candidates', round_id=round_item.id) }}">
+                            Manage candidates
+                        </a>
+                    </div>
+                    <form class="mt-2" method="POST"
+                          action="{{ url_for('company.update_recruitment_round_status', round_id=round_item.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <select class="form-select form-select-sm" name="status"
+                                onchange="this.form.submit()">
+                            <option value="draft" {% if round_item.status == 'draft' %}selected{% endif %}>Draft</option>
+                            <option value="open" {% if round_item.status == 'open' %}selected{% endif %}>Open</option>
+                            <option value="closed" {% if round_item.status == 'closed' %}selected{% endif %}>Closed</option>
+                        </select>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-info">No recruitment rounds have been created yet.</div>
+    {% endfor %}
+</div>
+{% endblock %}

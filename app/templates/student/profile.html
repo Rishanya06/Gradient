@@ -1,0 +1,118 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Profile | GRADIENT{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 900px;">
+    <div class="mb-4">
+        <a href="{{ url_for('student.dashboard') }}" class="text-decoration-none">&larr; Back to dashboard</a>
+        <h2 class="fw-bold mt-3">My Student Profile</h2>
+        <p class="text-muted">Keep your academic information, skills and career preferences up to date.</p>
+    </div>
+
+    <form method="POST" class="card border-0 shadow-sm p-4">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <h5 class="fw-bold mb-3">Academic information</h5>
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <label class="form-label">Register number</label>
+                <input class="form-control" value="{{ profile.register_number or '' }}" disabled>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Department</label>
+                <input class="form-control" value="{{ profile.department or '' }}" disabled>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Programme</label>
+                <input class="form-control" value="{{ profile.programme or '' }}" disabled>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Graduation year</label>
+                <input class="form-control" value="{{ profile.graduation_year or '' }}" disabled>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">CGPA</label>
+                <input class="form-control" value="{{ profile.cgpa if profile.cgpa is not none else '' }}" disabled>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Active backlogs</label>
+                <input class="form-control" value="{{ profile.active_backlogs if profile.active_backlogs is not none else '' }}" disabled>
+            </div>
+        </div>
+
+        <h5 class="fw-bold mb-3">About me</h5>
+        <div class="mb-4">
+            <label for="bio" class="form-label">Short bio</label>
+            <textarea id="bio" name="bio" class="form-control" rows="3"
+                      maxlength="1500">{{ details.bio or '' }}</textarea>
+        </div>
+
+        <h5 class="fw-bold mb-3">Skills and interests</h5>
+        <div class="row g-3 mb-4">
+            <div class="col-12">
+                <label for="technical_skills" class="form-label">Technical skills</label>
+                <textarea id="technical_skills" name="technical_skills" class="form-control"
+                          rows="2" maxlength="1000"
+                          placeholder="Example: Python, C++, Verilog, SQL">{{ details.technical_skills or '' }}</textarea>
+            </div>
+            <div class="col-12">
+                <label for="soft_skills" class="form-label">Soft skills</label>
+                <textarea id="soft_skills" name="soft_skills" class="form-control"
+                          rows="2" maxlength="1000"
+                          placeholder="Example: Communication, teamwork, leadership">{{ details.soft_skills or '' }}</textarea>
+            </div>
+            <div class="col-md-6">
+                <label for="interests" class="form-label">Interests</label>
+                <textarea id="interests" name="interests" class="form-control"
+                          rows="3" maxlength="1000">{{ details.interests or '' }}</textarea>
+            </div>
+            <div class="col-md-6">
+                <label for="career_interests" class="form-label">Career interests</label>
+                <textarea id="career_interests" name="career_interests" class="form-control"
+                          rows="3" maxlength="1000"
+                          placeholder="Example: Software development, VLSI, embedded systems">{{ details.career_interests or '' }}</textarea>
+            </div>
+            <div class="col-md-6">
+                <label for="preferred_work_mode" class="form-label">Preferred work mode</label>
+                <select id="preferred_work_mode" name="preferred_work_mode" class="form-select">
+                    {% for mode in ["Any", "On-site", "Hybrid", "Remote"] %}
+                    <option value="{{ mode }}"
+                        {% if details.preferred_work_mode == mode %}selected{% endif %}>
+                        {{ mode }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <h5 class="fw-bold mb-3">Professional links</h5>
+        <div class="row g-3 mb-4">
+            <div class="col-12">
+                <label for="github_url" class="form-label">GitHub URL</label>
+                <input type="url" id="github_url" name="github_url" class="form-control"
+                       maxlength="255" placeholder="https://github.com/username"
+                       value="{{ details.github_url or '' }}">
+            </div>
+            <div class="col-12">
+                <label for="linkedin_url" class="form-label">LinkedIn URL</label>
+                <input type="url" id="linkedin_url" name="linkedin_url" class="form-control"
+                       maxlength="255" placeholder="https://linkedin.com/in/username"
+                       value="{{ details.linkedin_url or '' }}">
+            </div>
+            <div class="col-12">
+                <label for="portfolio_url" class="form-label">Portfolio URL</label>
+                <input type="url" id="portfolio_url" name="portfolio_url" class="form-control"
+                       maxlength="255" placeholder="https://yourportfolio.com"
+                       value="{{ details.portfolio_url or '' }}">
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-gradient">Save profile</button>
+            <a href="{{ url_for('student.dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

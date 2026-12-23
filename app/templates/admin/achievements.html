@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Achievements | GRADIENT{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <h2 class="fw-bold">Achievements and Badges</h2>
+    <p class="text-muted">Create institutional badges and recognise student accomplishments.</p>
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm p-4">
+                <h5>Create achievement</h5>
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <label class="form-label">Achievement title</label>
+                    <input class="form-control mb-3" name="title" maxlength="150" required>
+                    <label class="form-label">Description</label>
+                    <textarea class="form-control mb-3" name="description" required></textarea>
+                    <label class="form-label">Badge icon (emoji)</label>
+                    <input class="form-control mb-3" name="badge_icon" value="🏆" maxlength="60">
+                    <button class="btn btn-primary">Create badge</button>
+                </form>
+            </div>
+            <div class="card border-0 shadow-sm p-4 mt-4">
+                <h5>Award achievement</h5>
+                <form method="POST" action="{{ url_for('admin.award_achievement') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <label class="form-label">Achievement</label>
+                    <select class="form-select mb-3" name="achievement_id" required>
+                        {% for a in achievements %}<option value="{{ a.id }}">{{ a.badge_icon }} {{ a.title }}</option>{% endfor %}
+                    </select>
+                    <label class="form-label">Student</label>
+                    <select class="form-select mb-3" name="student_profile_id" required>
+                        {% for s in students %}<option value="{{ s.id }}">{{ s.user.full_name }} · {{ s.department }}</option>{% endfor %}
+                    </select>
+                    <label class="form-label">Award note (optional)</label>
+                    <input class="form-control mb-3" name="note" maxlength="500">
+                    <button class="btn btn-primary" {% if not achievements or not students %}disabled{% endif %}>Award badge</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm p-4 mb-4">
+                <h5>Available achievements</h5>
+                {% for a in achievements %}
+                <div class="border-bottom py-3"><strong>{{ a.badge_icon }} {{ a.title }}</strong><p class="text-muted mb-0">{{ a.description }}</p></div>
+                {% else %}<p class="text-muted">No achievements created yet.</p>{% endfor %}
+            </div>
+            <div class="card border-0 shadow-sm p-4">
+                <h5>Recent awards</h5>
+                {% for award in awards %}
+                <div class="border-bottom py-2">{{ award.achievement.badge_icon }} <strong>{{ award.achievement.title }}</strong><br><small class="text-muted">{{ award.student.user.full_name }} · {{ award.awarded_at.strftime('%d %b %Y') }}</small></div>
+                {% else %}<p class="text-muted">No badges awarded yet.</p>{% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

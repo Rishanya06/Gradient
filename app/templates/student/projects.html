@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}My Projects | GRADIENT{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+        <p class="text-uppercase text-muted small mb-1">Student portfolio</p>
+        <h2 class="fw-bold mb-1">My Projects</h2>
+        <p class="text-muted mb-0">Showcase the work you've built and the technologies you've used.</p>
+    </div>
+    <a class="btn btn-gradient" href="{{ url_for('student.project_new') }}">+ Add Project</a>
+</div>
+
+<div class="mb-3">
+    <a href="{{ url_for('student.dashboard') }}" class="text-decoration-none">← Back to dashboard</a>
+</div>
+
+{% if projects %}
+<div class="row g-4">
+    {% for project in projects %}
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100 p-4">
+            <div class="d-flex justify-content-between gap-2">
+                <h5 class="fw-bold">{{ project.title }}</h5>
+                <span class="badge text-bg-light">Project</span>
+            </div>
+            <p class="text-muted">{{ project.description or "No description provided." }}</p>
+            {% if project.technologies %}
+            <p class="mb-2"><strong>Technologies:</strong> {{ project.technologies }}</p>
+            {% endif %}
+            <small class="text-muted mb-3">
+                {{ project.start_date.strftime('%b %Y') if project.start_date else 'Start date not specified' }}
+                –
+                {{ project.end_date.strftime('%b %Y') if project.end_date else 'Ongoing / not specified' }}
+            </small>
+            {% if project.project_url %}
+            <p><a href="{{ project.project_url }}" target="_blank" rel="noopener noreferrer">View project ↗</a></p>
+            {% endif %}
+            <div class="d-flex gap-2 mt-auto">
+                <a class="btn btn-outline-primary btn-sm"
+                   href="{{ url_for('student.project_edit', project_id=project.id) }}">Edit</a>
+                <form method="POST" action="{{ url_for('student.project_delete', project_id=project.id) }}"
+                      onsubmit="return confirm('Delete this project?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-outline-danger btn-sm" type="submit">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card border-0 shadow-sm p-5 text-center">
+    <h5 class="fw-bold">Your project portfolio is empty</h5>
+    <p class="text-muted">Add academic, personal, research or internship projects to showcase your work.</p>
+    <a class="btn btn-gradient align-self-center" href="{{ url_for('student.project_new') }}">Add your first project</a>
+</div>
+{% endif %}
+{% endblock %}

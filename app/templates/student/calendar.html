@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}My Calendar | GRADIENT{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <p class="text-uppercase text-muted small mb-1">Student portal</p>
+            <h2 class="fw-bold mb-1">Interview Calendar</h2>
+            <p class="text-muted mb-0">Your upcoming scheduled interviews, ordered by date.</p>
+        </div>
+        <a href="{{ url_for('student.interviews') }}" class="btn btn-outline-primary">All interviews</a>
+    </div>
+
+    {% for interview in interviews %}
+    <div class="card border-0 shadow-sm p-3 mb-3">
+        <div class="row align-items-center g-3">
+            <div class="col-md-3">
+                <div class="fw-bold">{{ interview.scheduled_at.strftime("%d %b %Y") }}</div>
+                <div class="text-muted">{{ interview.scheduled_at.strftime("%I:%M %p") }}</div>
+            </div>
+            <div class="col-md-6">
+                <h5 class="fw-bold mb-1">{{ interview.title }}</h5>
+                <p class="text-muted mb-0">{{ interview.application.opportunity.title }}</p>
+            </div>
+            <div class="col-md-3">
+                <span class="badge text-bg-primary">{{ interview.mode|title }}</span>
+                <span class="text-muted small">{{ interview.duration_minutes }} min</span>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="card border-0 shadow-sm p-5 text-center">
+        <h5 class="fw-bold">Your calendar is clear</h5>
+        <p class="text-muted mb-0">Upcoming interviews will appear here automatically.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

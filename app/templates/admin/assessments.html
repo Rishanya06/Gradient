@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Assessment Management | GRADIENT{% endblock %}
+{% block content %}
+<div class="container py-4">
+<h2 class="fw-bold">Technical Assessment Management</h2>
+<p class="text-muted">Create, configure and publish institution-wide assessments.</p>
+<div class="card border-0 shadow-sm p-4 mb-4">
+<h5>Create assessment</h5>
+<form method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="row g-3">
+<div class="col-md-8"><label class="form-label">Title</label><input class="form-control" name="title" maxlength="180" required></div>
+<div class="col-md-4"><label class="form-label">Category</label><input class="form-control" name="category" maxlength="80" value="General"></div>
+<div class="col-12"><label class="form-label">Description</label><textarea class="form-control" name="description" required></textarea></div>
+<div class="col-12"><label class="form-label">Instructions</label><textarea class="form-control" name="instructions"></textarea></div>
+<div class="col-md-3"><label class="form-label">Difficulty</label><select class="form-select" name="difficulty"><option>beginner</option><option selected>intermediate</option><option>advanced</option></select></div>
+<div class="col-md-3"><label class="form-label">Duration (minutes)</label><input class="form-control" type="number" name="duration_minutes" min="1" max="300" value="30"></div>
+<div class="col-md-3"><label class="form-label">Pass percentage</label><input class="form-control" type="number" name="pass_percentage" min="0" max="100" value="50" step="0.5"></div>
+<div class="col-md-3"><label class="form-label">Maximum attempts</label><input class="form-control" type="number" name="max_attempts" min="1" max="10" value="1"></div>
+<div class="col-12"><label><input type="checkbox" name="randomize_questions"> Randomize question order for each attempt</label></div>
+</div>
+<button class="btn btn-primary mt-3">Create draft</button>
+</form>
+</div>
+<h4 class="fw-bold">Assessments</h4>
+{% for item in assessments %}
+<div class="card border-0 shadow-sm p-3 mb-3">
+<div class="d-flex flex-wrap justify-content-between gap-2">
+<div><h5>{{ item.title }}</h5><p class="text-muted mb-1">{{ item.category }} · {{ item.difficulty|title }} · {{ item.duration_minutes }} min</p><small>{{ item.questions|length }} questions · {{ item.max_attempts }} attempts</small></div>
+<span class="badge {% if item.status == 'published' %}text-bg-success{% elif item.status == 'archived' %}text-bg-secondary{% else %}text-bg-warning{% endif %}">{{ item.status|title }}</span>
+</div>
+{% if item.status == 'draft' %}
+<div class="d-flex flex-wrap gap-2 mt-3">
+<a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.assessment_questions', assessment_id=item.id) }}">Manage questions</a>
+<form method="POST" action="{{ url_for('admin.publish_assessment', assessment_id=item.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-success">Publish assessment</button></form>
+</div>
+{% endif %}
+</div>
+{% else %}<p class="text-muted">No assessments created yet.</p>{% endfor %}
+<a class="btn btn-outline-secondary" href="{{ url_for('admin.assessment_attempts') }}">View student attempts</a>
+</div>
+{% endblock %}

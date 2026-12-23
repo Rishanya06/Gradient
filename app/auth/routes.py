@@ -280,27 +280,15 @@ def login():
 @login_required
 def dashboard():
     if current_user.role == "student":
-        return (
-            "<h1>Student portal</h1>"
-            f"<p>Welcome, {current_user.full_name}.</p>"
-            '<a href="/logout">Logout</a>'
-        )
+        return redirect(url_for("student.dashboard"))
 
     if current_user.role == "company":
         profile = current_user.company_profile
 
-        if not profile:
-            flash("Complete your company profile first.", "warning")
+        if not profile or profile.verification_status != "verified":
             return redirect(url_for("auth.company_pending"))
 
-        if profile.verification_status != "verified":
-            return redirect(url_for("auth.company_pending"))
-
-        return (
-            "<h1>Company portal</h1>"
-            f"<p>Welcome, {current_user.full_name}.</p>"
-            '<a href="/logout">Logout</a>'
-        )
+        return redirect(url_for("company.dashboard"))
 
     if current_user.role == "admin":
         return redirect(url_for("admin.dashboard"))

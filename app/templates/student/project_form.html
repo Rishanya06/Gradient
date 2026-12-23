@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if project else 'Add' }} Project | GRADIENT{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="mb-4">
+            <a href="{{ url_for('student.projects') }}" class="text-decoration-none">← Back to projects</a>
+            <h2 class="fw-bold mt-3">{{ 'Edit project' if project else 'Add a project' }}</h2>
+            <p class="text-muted">Provide clear details so recruiters can understand your contribution.</p>
+        </div>
+        <div class="card border-0 shadow-sm p-4">
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Project title *</label>
+                    <input class="form-control" name="title" maxlength="180" required
+                           value="{{ project.title if project else request.form.get('title', '') }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Description</label>
+                    <textarea class="form-control" name="description" rows="5" maxlength="5000">{{ project.description if project else request.form.get('description', '') }}</textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Technologies used</label>
+                    <input class="form-control" name="technologies" maxlength="500"
+                           placeholder="Python, Flask, SQL, Verilog"
+                           value="{{ project.technologies if project else request.form.get('technologies', '') }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Project URL (HTTPS)</label>
+                    <input class="form-control" type="url" name="project_url" maxlength="255"
+                           placeholder="https://github.com/username/project"
+                           value="{{ project.project_url if project else request.form.get('project_url', '') }}">
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold">Start date</label>
+                        <input class="form-control" type="date" name="start_date"
+                               value="{{ project.start_date.isoformat() if project and project.start_date else request.form.get('start_date', '') }}">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold">End date</label>
+                        <input class="form-control" type="date" name="end_date"
+                               value="{{ project.end_date.isoformat() if project and project.end_date else request.form.get('end_date', '') }}">
+                    </div>
+                </div>
+                <button class="btn btn-gradient" type="submit">Save Project</button>
+                <a class="btn btn-outline-secondary ms-2" href="{{ url_for('student.projects') }}">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

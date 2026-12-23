@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}Explore Opportunities | GRADIENT{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <p class="text-uppercase text-muted small mb-1">Student career centre</p>
+            <h2 class="fw-bold mb-1">Explore Opportunities</h2>
+            <p class="text-muted mb-0">Discover verified campus recruitment opportunities.</p>
+        </div>
+        <a href="{{ url_for('student.dashboard') }}" class="btn btn-outline-secondary">
+            Back to dashboard
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm p-3 p-md-4 mb-4">
+        <form method="GET" action="{{ url_for('student.opportunities') }}">
+            <div class="row g-3 align-items-end">
+                <div class="col-lg-5">
+                    <label for="q" class="form-label fw-semibold">Search opportunities</label>
+                    <input type="search" class="form-control" id="q" name="q"
+                           value="{{ search }}"
+                           placeholder="Job title, company or skill">
+                </div>
+                <div class="col-md-4 col-lg-3">
+                    <label for="role_type" class="form-label fw-semibold">Opportunity type</label>
+                    <select class="form-select" id="role_type" name="role_type">
+                        <option value="">All types</option>
+                        {% for value, label in [
+                            ('internship', 'Internship'),
+                            ('full_time', 'Full-time'),
+                            ('graduate', 'Graduate role'),
+                            ('part_time', 'Part-time'),
+                            ('contract', 'Contract')
+                        ] %}
+                        <option value="{{ value }}" {% if selected_role == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4 col-lg-2">
+                    <label for="work_mode" class="form-label fw-semibold">Work mode</label>
+                    <select class="form-select" id="work_mode" name="work_mode">
+                        <option value="">All modes</option>
+                        {% for value in ['onsite', 'hybrid', 'remote'] %}
+                        <option value="{{ value }}" {% if selected_mode == value %}selected{% endif %}>
+                            {{ value|title }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4 col-lg-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-gradient flex-grow-1">Search</button>
+                    <a href="{{ url_for('student.opportunities') }}"
+                       class="btn btn-outline-secondary">Reset</a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">Available opportunities</h5>
+        <span class="text-muted small">{{ opportunity_results|length }} found</span>
+    </div>
+
+    {% if opportunity_results %}
+    <div class="row g-4">
+        {% for result in opportunity_results %}
+        {% set item = result.item %}
+        <div class="col-12">
+            <div class="card border-0 shadow-sm p-3 p-md-4">
+                <div class="d-flex flex-wrap justify-content-between gap-3">
+                    <div>
+                        <p class="text-primary small fw-semibold mb-1">
+                            {{ item.company.company_name }}
+                        </p>
+                        <h5 class="fw-bold mb-1">{{ item.title }}</h5>
+                        <p class="text-muted small mb-2">
+                            {{ item.role_type|replace('_', ' ')|title }}
+                            · {{ item.work_mode|title }}
+                            {% if item.location %} · {{ item.location }}{% endif %}
+                        </p>
+                    </div>
+                    {% if result.eligibility.eligible %}
+                    <span class="badge text-bg-success align-self-start">Meets mandatory criteria</span>
+                    {% else %}
+                    <span class="badge text-bg-warning align-self-start">Eligibility requirements not met</span>
+                    {% endif %}
+                </div>
+
+                <p class="text-muted">{{ item.description|truncate(260) }}</p>
+
+                <div class="row g-3 small mb-3">
+                    <div class="col-sm-4">
+                        <span class="text-muted">Application deadline</span>
+                        <div class="fw-semibold">{{ item.application_deadline.strftime("%d %b %Y") }}</div>
+                    </div>
+                    <div class="col-sm-4">
+                        <span class="text-muted">Minimum CGPA</span>
+                        <div class="fw-semibold">{{ "%.2f"|format(item.min_cgpa) }}</div>
+                    </div>
+                    <div class="col-sm-4">
+                        <span class="text-muted">Maximum backlogs</span>
+                        <div class="fw-semibold">{{ item.max_active_backlogs }}</div>
+                    </div>
+                </div>
+
+                {% if result.skills.score is not none %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="text-muted">Required and preferred skill overlap</span>
+                        <strong>{{ result.skills.score }}%</strong>
+                    </div>
+                    <div class="progress" style="height: 7px;">
+                        <div class="progress-bar" role="progressbar"
+                             style="width: {{ result.skills.score }}%;"
+                             aria-valuenow="{{ result.skills.score }}"
+                             aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <small class="text-muted">
+                        Skill matching is informational and does not change mandatory eligibility.
+                    </small>
+                    <a href="{{ url_for('student.opportunity_detail', opportunity_id=item.id) }}"
+                       class="btn btn-gradient btn-sm">View details</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card border-0 shadow-sm p-5 text-center">
+        <h5 class="fw-bold">No matching opportunities found</h5>
+        <p class="text-muted mb-3">
+            There are currently no approved, open opportunities matching these filters.
+        </p>
+        <a href="{{ url_for('student.opportunities') }}"
+           class="btn btn-outline-primary align-self-center">Clear filters</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

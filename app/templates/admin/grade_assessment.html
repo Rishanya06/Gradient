@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Grade Assessment | GRADIENT{% endblock %}
+{% block content %}
+<div class="container py-4"><h2 class="fw-bold">Grade descriptive answers</h2>
+<p class="text-muted">{{ attempt.assessment.title }} · {{ attempt.student.user.full_name }}</p>
+<form method="POST"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{% for answer in descriptive %}
+<div class="card p-3 mb-3">
+<h5>{{ answer.question.question_text }}</h5>
+<p class="text-muted">Maximum: {{ answer.question.marks }} marks</p>
+<div class="bg-light rounded p-3 mb-3">{{ answer.answer_text or 'No answer submitted.' }}</div>
+<label class="form-label">Marks awarded</label><input class="form-control mb-2" type="number" name="marks_{{ answer.id }}" min="0" max="{{ answer.question.marks }}" step="0.5" value="{{ answer.marks_awarded if answer.marks_awarded is not none else 0 }}" required>
+<label class="form-label">Feedback</label><textarea class="form-control" name="feedback_{{ answer.id }}" maxlength="3000">{{ answer.reviewer_feedback or '' }}</textarea>
+</div>
+{% endfor %}
+{% if descriptive %}<button class="btn btn-primary">Save grading and finalize result</button>{% else %}<p>No descriptive answers require grading.</p>{% endif %}
+</form>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Verified Skills | GRADIENT{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <a href="{{ url_for('company.students') }}" class="text-decoration-none">← Back to student directory</a>
+    <h2 class="fw-bold mt-3">Verified Skill Passport</h2>
+    <p class="text-muted">Only administrator-verified skills are displayed on this page.</p>
+
+    <div class="card border-0 shadow-sm p-4 mb-3">
+        <h5 class="fw-bold">Student portfolio</h5>
+        <p class="text-muted mb-0">Profile ID: {{ student.id }}</p>
+    </div>
+
+    <div class="row g-3">
+        {% for skill in skills %}
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm p-3 h-100">
+                <div class="d-flex justify-content-between gap-2">
+                    <h5 class="fw-bold">{{ skill.skill_name }}</h5>
+                    <span class="badge text-bg-success">Verified</span>
+                </div>
+                <p class="text-muted small mb-2">
+                    {{ skill.category|title }} · {{ skill.proficiency|title }}
+                </p>
+                <p>{{ skill.description or 'No additional description.' }}</p>
+                {% if skill.evidence_url %}
+                    <a href="{{ skill.evidence_url }}" target="_blank" rel="noopener noreferrer">View evidence</a>
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12">
+            <div class="card border-0 shadow-sm p-4 text-center text-muted">
+                No verified skills have been published yet.
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

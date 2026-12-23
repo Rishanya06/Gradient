@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Recruiter Dashboard | GRADIENT{% endblock %}
+
+{% block content %}
+<div class="dashboard-shell recruiter-dashboard">
+
+    <section class="dashboard-hero recruiter-hero">
+        <div class="hero-copy">
+            <span class="hero-eyebrow"><i class="bi bi-buildings"></i> RECRUITER WORKSPACE</span>
+            <h1>Welcome, {{ company.company_name }}.</h1>
+            <p>Discover promising talent, manage opportunities and build your next team.</p>
+            <div class="hero-actions">
+                <a href="{{ url_for('company.create_opportunity') }}" class="btn hero-primary">
+                    Create opportunity <i class="bi bi-plus-lg"></i>
+                </a>
+                <a href="{{ url_for('company.applicants') }}" class="btn hero-secondary">
+                    View applicants
+                </a>
+            </div>
+        </div>
+        <div class="hero-art recruiter-art" aria-hidden="true">
+            <div class="hero-orbit orbit-one"></div>
+            <div class="hero-orbit orbit-two"></div>
+            <div class="hero-icon"><i class="bi bi-people-fill"></i></div>
+            <span class="floating-icon float-one"><i class="bi bi-person-check-fill"></i></span>
+            <span class="floating-icon float-two"><i class="bi bi-briefcase-fill"></i></span>
+            <span class="floating-icon float-three"><i class="bi bi-chat-square-text-fill"></i></span>
+        </div>
+    </section>
+
+    <section class="dashboard-section">
+        <div class="section-heading">
+            <div>
+                <span class="section-kicker">RECRUITMENT OVERVIEW</span>
+                <h2>Your hiring workspace</h2>
+                <p>Quick access to your campus recruitment activity.</p>
+            </div>
+        </div>
+
+        <div class="dashboard-stat-grid">
+            <article class="dashboard-stat-card">
+                <span class="stat-icon purple"><i class="bi bi-people"></i></span>
+                <span class="stat-label">Available students</span>
+                <strong class="stat-value">{{ student_count|default(0) }}</strong>
+                <span class="stat-note">Students in your institution's directory</span>
+            </article>
+            <article class="dashboard-stat-card">
+                <span class="stat-icon blue"><i class="bi bi-briefcase"></i></span>
+                <span class="stat-label">Your opportunities</span>
+                <strong class="stat-value">{{ opportunity_count|default(0) }}</strong>
+                <span class="stat-note">Opportunities associated with your company</span>
+            </article>
+            <article class="dashboard-stat-card company-status-card">
+                <span class="stat-icon green"><i class="bi bi-patch-check"></i></span>
+                <span class="stat-label">Account status</span>
+                <strong class="stat-value">Verified</strong>
+                <span class="stat-note">Your recruiter account is approved</span>
+            </article>
+        </div>
+    </section>
+
+    <section class="dashboard-main-grid">
+        <article class="dashboard-panel company-profile-panel">
+            <div class="panel-heading">
+                <div>
+                    <span class="section-kicker">COMPANY PROFILE</span>
+                    <h2>{{ company.company_name }}</h2>
+                </div>
+                <span class="verified-pill"><i class="bi bi-check-circle-fill"></i> Verified</span>
+            </div>
+            <div class="company-profile-details">
+                <div class="preference-row">
+                    <span class="preference-symbol"><i class="bi bi-diagram-3"></i></span>
+                    <div><small>Industry</small><strong>{{ company.industry or 'Not specified' }}</strong></div>
+                </div>
+                <div class="preference-row">
+                    <span class="preference-symbol"><i class="bi bi-globe"></i></span>
+                    <div><small>Website</small>
+                    {% if company.website %}
+                        <strong><a href="{{ company.website }}" target="_blank" rel="noopener noreferrer">{{ company.website }}</a></strong>
+                    {% else %}
+                        <strong>Not added</strong>
+                    {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% if company.description %}
+            <p class="panel-description">{{ company.description }}</p>
+            {% endif %}
+        </article>
+
+        <article class="dashboard-panel recruiter-tip-panel">
+            <span class="section-kicker">RECRUITER CHECKLIST</span>
+            <h2>Make every opportunity count.</h2>
+            <p>Keep role requirements clear, review applications consistently and communicate next steps with candidates.</p>
+            <div class="checklist-item"><i class="bi bi-check-circle"></i> Define role and eligibility requirements</div>
+            <div class="checklist-item"><i class="bi bi-check-circle"></i> Review student portfolios and resumes</div>
+            <div class="checklist-item"><i class="bi bi-check-circle"></i> Coordinate interviews and candidate progress</div>
+        </article>
+    </section>
+
+    <section class="dashboard-section">
+        <div class="section-heading">
+            <div>
+                <span class="section-kicker">RECRUITMENT TOOLS</span>
+                <h2>Manage your hiring journey</h2>
+                <p>Everything you need to connect with student talent.</p>
+            </div>
+        </div>
+
+        <div class="dashboard-action-grid recruiter-action-grid">
+            <a class="dashboard-action-card" href="{{ url_for('company.students') }}">
+                <span class="action-icon purple"><i class="bi bi-search"></i></span>
+                <strong>Discover students</strong>
+                <span>Explore student profiles and portfolios.</span>
+                <i class="bi bi-arrow-up-right action-arrow"></i>
+            </a>
+            <a class="dashboard-action-card" href="{{ url_for('company.applicants') }}">
+                <span class="action-icon blue"><i class="bi bi-person-lines-fill"></i></span>
+                <strong>Student applications</strong>
+                <span>Review candidates who applied to your roles.</span>
+                <i class="bi bi-arrow-up-right action-arrow"></i>
+            </a>
+            <a class="dashboard-action-card" href="{{ url_for('company.opportunities') }}">
+                <span class="action-icon green"><i class="bi bi-briefcase"></i></span>
+                <strong>Manage opportunities</strong>
+                <span>View and manage your published and pending roles.</span>
+                <i class="bi bi-arrow-up-right action-arrow"></i>
+            </a>
+            <a class="dashboard-action-card" href="{{ url_for('company.create_opportunity') }}">
+                <span class="action-icon orange"><i class="bi bi-plus-circle"></i></span>
+                <strong>Post a new role</strong>
+                <span>Create an internship or full-time opportunity.</span>
+                <i class="bi bi-arrow-up-right action-arrow"></i>
+            </a>
+            <a class="dashboard-action-card" href="{{ url_for('company.interviews') }}">
+                <span class="action-icon pink"><i class="bi bi-calendar2-week"></i></span>
+                <strong>Interview management</strong>
+                <span>Coordinate candidate interviews.</span>
+                <i class="bi bi-arrow-up-right action-arrow"></i>
+            </a>
+        </div>
+    </section>
+</div>
+{% endblock %}

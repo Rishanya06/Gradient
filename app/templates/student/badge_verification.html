@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Badge Verification | GRADIENT{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width: 680px;">
+    <div class="card border-0 shadow-sm p-4 text-center">
+        <div class="display-3 mb-3">{{ badge.achievement.badge_icon }}</div>
+        <span class="badge text-bg-success align-self-center">Authentic GRADIENT credential</span>
+        <h2 class="fw-bold mt-3">{{ badge.achievement.title }}</h2>
+        <p class="text-muted">{{ badge.achievement.description }}</p>
+        <hr>
+        <p class="mb-1"><strong>Awarded on</strong></p>
+        <p>{{ badge.awarded_at.strftime('%d %B %Y') }}</p>
+        <p class="small text-muted mb-0">Verification code: {{ badge.verification_code }}</p>
+    </div>
+</div>
+{% endblock %}

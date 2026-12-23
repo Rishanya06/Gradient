@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Interview Management | GRADIENT{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <p class="text-uppercase text-muted small mb-1">Recruiter workspace</p>
+            <h2 class="fw-bold mb-1">Interview Management</h2>
+            <p class="text-muted mb-0">Schedule and manage interviews with shortlisted applicants.</p>
+        </div>
+        <a href="{{ url_for('company.applicants') }}" class="btn btn-outline-primary">Back to applicants</a>
+    </div>
+
+    <h4 class="fw-bold mb-3">Shortlisted applicants</h4>
+
+    {% for application in shortlisted_applications %}
+    <div class="card border-0 shadow-sm p-4 mb-3">
+        <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+            <div>
+                <h5 class="fw-bold mb-1">{{ application.student.register_number or "Student applicant" }}</h5>
+                <p class="text-muted mb-0">{{ application.opportunity.title }}</p>
+            </div>
+            <span class="badge text-bg-success align-self-start">Shortlisted</span>
+        </div>
+
+        <form method="POST"
+              action="{{ url_for('company.schedule_interview', application_id=application.id) }}"
+              class="row g-3">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="col-md-6">
+                <label class="form-label">Interview title</label>
+                <input class="form-control" name="title" maxlength="180"
+                       value="Technical Interview" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Date and time</label>
+                <input class="form-control" type="datetime-local"
+                       name="scheduled_at" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Duration</label>
+                <select class="form-select" name="duration_minutes">
+                    <option value="30">30 minutes</option>
+                    <option value="45">45 minutes</option>
+                    <option value="60" selected>60 minutes</option>
+                    <option value="90">90 minutes</option>
+                    <option value="120">120 minutes</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Interview mode</label>
+                <select class="form-select" name="mode" required>
+                    <option value="online">Online</option>
+                    <option value="onsite">On-site</option>
+                    <option value="phone">Phone</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Meeting link / venue / contact</label>
+                <input class="form-control" name="meeting_details" maxlength="1000"
+                       placeholder="https://... or venue details"
+                       required>
+                <small class="text-muted">Online interviews require an HTTP(S) link.</small>
+            </div>
+            <div class="col-12">
+                <label class="form-label">Instructions (optional)</label>
+                <textarea class="form-control" name="instructions" rows="2"
+                          maxlength="3000" placeholder="Topics to prepare, documents to bring, etc."></textarea>
+            </div>
+            <div class="col-12">
+                <button class="btn btn-gradient" type="submit">Schedule interview</button>
+            </div>
+        </form>
+    </div>
+    {% else %}
+    <div class="alert alert-info">There are no shortlisted applicants ready for interview scheduling.</div>
+    {% endfor %}
+
+    <hr class="my-4">
+
+    <h4 class="fw-bold mb-3">Scheduled interviews</h4>
+    {% for interview in interviews %}
+    <div class="card border-0 shadow-sm p-4 mb-3">
+        <div class="d-flex flex-wrap justify-content-between gap-2">
+            <div>
+                <h5 class="fw-bold mb-1">{{ interview.title }}</h5>
+                <p class="text-muted mb-1">{{ interview.application.opportunity.title }}</p>
+                <p class="mb-1"><strong>Student:</strong>
+                    {{ interview.application.student.register_number or "Applicant" }}</p>
+                <p class="mb-1"><strong>Date:</strong>
+                    {{ interview.scheduled_at.strftime("%d %b %Y, %I:%M %p") }}</p>
+                <p class="mb-1"><strong>Mode:</strong> {{ interview.mode|title }}</p>
+                <p class="mb-1"><strong>Details:</strong>
+                    {% if interview.mode == "online" and interview.meeting_details %}
+                        <a href="{{ interview.meeting_details }}" target="_blank" rel="noopener noreferrer">Open meeting link</a>
+                    {% else %}
+                        {{ interview.meeting_details or "Not provided" }}
+                    {% endif %}
+                </p>
+                <p class="mb-0"><strong>Status:</strong>
+                    <span class="badge
+                        {% if interview.status == 'scheduled' %}text-bg-primary
+                        {% elif interview.status == 'completed' %}text-bg-success
+                        {% else %}text-bg-secondary{% endif %}">
+                        {{ interview.status|title }}
+                    </span>
+                </p>
+            </div>
+        </div>
+
+        {% if interview.status == "scheduled" %}
+        <form method="POST"
+              action="{{ url_for('company.update_interview', interview_id=interview.id) }}"
+              class="row g-2 mt-3">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="col-md-5">
+                <label class="form-label">Reschedule (optional)</label>
+                <input class="form-control" type="datetime-local" name="scheduled_at">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Update status</label>
+                <select class="form-select" name="status">
+                    <option value="scheduled">Keep scheduled</option>
+                    <option value="completed">Mark completed</option>
+                    <option value="cancelled">Cancel interview</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <button class="btn btn-outline-primary w-100" type="submit">Save changes</button>
+            </div>
+        </form>
+        {% endif %}
+    </div>
+    {% else %}
+    <div class="card border-0 shadow-sm p-4">
+        <p class="text-muted mb-0">No interviews have been scheduled yet.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

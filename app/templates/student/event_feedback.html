@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Event Feedback | GRADIENT{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width: 720px;">
+    <a href="{{ url_for('student.campus_events') }}" class="text-decoration-none">
+        ← Back to events
+    </a>
+    <div class="card border-0 shadow-sm p-4 mt-3">
+        <h2 class="fw-bold">Share your feedback</h2>
+        <p class="text-muted">{{ registration.event.title }}</p>
+
+        {% if registration.feedback_submitted_at %}
+        <div class="alert alert-info">
+            You have already submitted feedback. You can update it below.
+        </div>
+        {% endif %}
+
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="mb-3">
+                <label class="form-label fw-semibold" for="rating">
+                    How would you rate this event?
+                </label>
+                <select class="form-select" id="rating" name="rating" required>
+                    <option value="">Choose a rating</option>
+                    {% for number in range(5, 0, -1) %}
+                    <option value="{{ number }}"
+                        {% if registration.feedback_rating == number %}selected{% endif %}>
+                        {{ number }} / 5
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-semibold" for="comment">
+                    Comments (Optional)
+                </label>
+                <textarea class="form-control" id="comment" name="comment"
+                          rows="5" maxlength="2000"
+                          placeholder="What did you learn? What could be improved?">{{ registration.feedback_comment or '' }}</textarea>
+            </div>
+            <button class="btn btn-primary" type="submit">Submit feedback</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

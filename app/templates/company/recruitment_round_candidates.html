@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Round Candidates | GRADIENT{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <a class="text-decoration-none"
+       href="{{ url_for('company.recruitment_rounds', opportunity_id=round_item.opportunity_id) }}">
+        &larr; Back to pipeline
+    </a>
+    <h2 class="mt-3">{{ round_item.title }}</h2>
+    <p class="text-muted">{{ round_item.opportunity.title }} · Round {{ round_item.position }}</p>
+
+    {% for application in applications %}
+    {% set evaluation = evaluations.get(application.id) %}
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body">
+            <div class="d-flex justify-content-between flex-wrap gap-2">
+                <div>
+                    <h5 class="mb-1">Candidate application #{{ application.id }}</h5>
+                    <p class="text-muted mb-2">Application #{{ application.id }}</p>
+                </div>
+                <span class="badge bg-secondary">
+                    {{ evaluation.decision.replace('_', ' ')|title if evaluation else 'Not evaluated' }}
+                </span>
+            </div>
+
+            <form method="POST"
+                  action="{{ url_for('company.evaluate_recruitment_candidate', round_id=round_item.id, application_id=application.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label">Decision</label>
+                        <select class="form-select" name="decision" required>
+                            {% for value, label in [
+                                ('pending','Pending'), ('passed','Passed'),
+                                ('failed','Failed'), ('shortlisted','Shortlisted'),
+                                ('rejected','Rejected'), ('on_hold','On hold'),
+                                ('selected','Selected')
+                            ] %}
+                            <option value="{{ value }}"
+                                {% if evaluation and evaluation.decision == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Score</label>
+                        <input type="number" step="0.01" min="0" class="form-control"
+                               name="score" value="{{ evaluation.score if evaluation and evaluation.score is not none else '' }}">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Maximum score</label>
+                        <input type="number" step="0.01" min="0.01" class="form-control"
+                               name="maximum_score"
+                               value="{{ evaluation.maximum_score if evaluation and evaluation.maximum_score is not none else '' }}">
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label">Feedback</label>
+                        <input class="form-control" name="feedback" maxlength="5000"
+                               value="{{ evaluation.feedback if evaluation else '' }}">
+                    </div>
+                    <div class="col-12">
+                        <button class="btn btn-primary btn-sm" type="submit">Save evaluation</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-info">No applications are available for this opportunity.</div>
+    {% endfor %}
+</div>
+{% endblock %}

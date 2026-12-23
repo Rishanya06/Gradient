@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Assessment Result | GRADIENT{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width:800px">
+<div class="card border-0 shadow-sm p-4">
+<h2 class="fw-bold">{{ attempt.assessment.title }}</h2>
+{% if attempt.status == 'manual_review' %}
+<span class="badge text-bg-warning align-self-start">Awaiting descriptive evaluation</span>
+<p class="mt-3">Your MCQ responses have been evaluated. Your final result will appear after administrator review.</p>
+{% else %}
+<span class="badge {% if attempt.passed %}text-bg-success{% else %}text-bg-danger{% endif %} align-self-start">{{ 'Passed' if attempt.passed else 'Not passed' }}</span>
+<div class="display-4 fw-bold mt-3">{{ '%.1f'|format(attempt.score or 0) }} / {{ '%.1f'|format(attempt.total_marks) }}</div>
+<p class="text-muted">Pass requirement: {{ attempt.assessment.pass_percentage }}%</p>
+<p>Attempt {{ attempt.attempt_number }} · Submitted {{ attempt.submitted_at.strftime('%d %B %Y, %H:%M') }}</p>
+{% if attempt.passed %}<div class="alert alert-success">Your assessment credential has been issued.</div><a href="{{ url_for('student.verify_assessment_credential', verification_code=attempt.verification_code) }}">View verification credential</a>{% endif %}
+{% endif %}
+<h5 class="mt-4">Answer review</h5>
+{% for answer in attempt.answers %}
+<div class="border rounded p-3 mb-2"><strong>{{ answer.question.question_text }}</strong><p class="mb-1">Your answer: {{ answer.answer_text or 'Not answered' }}</p>{% if answer.marks_awarded is not none %}<small>Marks: {{ answer.marks_awarded }} / {{ answer.question.marks }}</small>{% endif %}{% if answer.reviewer_feedback %}<p class="small text-muted mt-2">{{ answer.reviewer_feedback }}</p>{% endif %}</div>
+{% endfor %}
+<a class="btn btn-outline-primary mt-3" href="{{ url_for('student.available_assessments') }}">Back to assessments</a>
+</div></div>
+{% endblock %}

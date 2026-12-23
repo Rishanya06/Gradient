@@ -2,7 +2,7 @@ from pathlib import Path
 
 import click
 from flask import Flask, jsonify
-from sqlalchemy import select
+from sqlalchemy import select, inspect, text
 
 from config import Config
 from app.extensions import csrf, db, login_manager
@@ -11,6 +11,17 @@ from app.extensions import csrf, db, login_manager
 def create_app(config_class=Config):
     app = Flask(__name__, instance_relative_config=True)
     app.config.from_object(config_class)
+
+    # Enforce the request-size limit even when Flask already
+    # defines MAX_CONTENT_LENGTH with a default value.
+    app.config["MAX_CONTENT_LENGTH"] = 6 * 1024 * 1024
+    app.config.setdefault(
+        "PRIVATE_UPLOAD_FOLDER",
+        str(Path(app.instance_path) / "private_uploads"),
+    )
+    Path(app.config["PRIVATE_UPLOAD_FOLDER"]).mkdir(
+        parents=True, exist_ok=True
+    )
 
     Path(app.instance_path).mkdir(parents=True, exist_ok=True)
 
@@ -28,9 +39,23 @@ def create_app(config_class=Config):
 
     from app.auth.routes import auth_bp
     from app.admin.routes import admin_bp
+    from app.student.routes import student_bp
+    from app.company.routes import company_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(admin_bp)
+    app.register_blueprint(student_bp)
+    app.register_blueprint(company_bp)
+
+    import json
+
+    @app.template_filter("from_json")
+    def from_json_filter(value):
+        try:
+            return json.loads(value or "{}")
+        except (TypeError, ValueError):
+            return {}
+
 
     @app.get("/health")
     def health():
@@ -113,4 +138,52 @@ def create_app(config_class=Config):
 
         click.echo("Administrator account created successfully.")
 
+
+    @app.cli.command("migrate-application-documents")
+    def migrate_application_documents():
+        """Add private resume metadata columns without deleting existing data."""
+        migrations = {
+            "student_profiles": {
+                "saved_resume_storage_name": "VARCHAR(255)",
+                "saved_resume_original_filename": "VARCHAR(255)",
+                "saved_resume_size_bytes": "INTEGER",
+            },
+            "student_applications": {
+                "resume_storage_name": "VARCHAR(255)",
+                "resume_original_filename": "VARCHAR(255)",
+                "resume_size_bytes": "INTEGER",
+            },
+        }
+
+        inspector = inspect(db.engine)
+        existing_tables = set(inspector.get_table_names())
+
+        with db.engine.begin() as connection:
+            for table_name, columns in migrations.items():
+                if table_name not in existing_tables:
+                    raise click.ClickException(
+                        f"Required table {table_name} does not exist. "
+                        "Run flask init-db first."
+                    )
+
+                existing_columns = {
+                    column["name"]
+                    for column in inspect(db.engine).get_columns(table_name)
+                }
+
+                for column_name, column_type in columns.items():
+                    if column_name not in existing_columns:
+                        connection.execute(
+                            text(
+                                f"ALTER TABLE {table_name} "
+                                f"ADD COLUMN {column_name} {column_type}"
+                            )
+                        )
+                        click.echo(f"Added {table_name}.{column_name}")
+                    else:
+                        click.echo(f"Already exists: {table_name}.{column_name}")
+
+        click.echo("Application document migration completed.")
+
     return app
+

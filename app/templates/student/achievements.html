@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}My Achievements | GRADIENT{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <h2 class="fw-bold">My Achievements</h2>
+    <p class="text-muted">Your accomplishments and recognitions.</p>
+    <div class="row g-3">
+    {% for award in awards %}
+        <div class="col-sm-6 col-lg-4">
+            <div class="card border-0 shadow-sm p-4 h-100 text-center">
+                <div style="font-size:3rem">{{ award.achievement.badge_icon }}</div>
+                <h5 class="fw-bold mt-2">{{ award.achievement.title }}</h5>
+                <p class="text-muted">{{ award.achievement.description }}</p>
+                {% if award.note %}<p class="small">{{ award.note }}</p>{% endif %}
+                <small class="text-muted">Awarded {{ award.awarded_at.strftime('%d %b %Y') }}</small>
+            </div>
+        </div>
+    {% else %}
+        <div class="col-12"><div class="card border-0 p-5 text-center"><h5>Your achievements will appear here</h5><p class="text-muted mb-0">Keep participating and building your skills.</p></div></div>
+    {% endfor %}
+    </div>
+</div>
+{% endblock %}

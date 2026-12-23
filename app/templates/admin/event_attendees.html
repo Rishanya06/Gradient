@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Event Attendance | GRADIENT{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <a href="{{ url_for('admin.events_management') }}" class="text-decoration-none">
+        ← Back to event management
+    </a>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 my-3">
+        <div>
+            <h2 class="fw-bold mb-1">{{ event.title }}</h2>
+            <p class="text-muted mb-0">Attendance, waitlist and participant feedback</p>
+        </div>
+        <span class="badge text-bg-primary">{{ registrations|length }} records</span>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Registration</th>
+                        <th>Attendance</th>
+                        <th>Feedback</th>
+                        <th>Update attendance</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for registration in registrations %}
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">
+                                {{ registration.student.user.email }}
+                            </div>
+                            <small class="text-muted">
+                                {{ registration.student.department or 'Department not specified' }}
+                            </small>
+                        </td>
+                        <td>{{ registration.status|replace('_', ' ')|title }}</td>
+                        <td>
+                            {% if registration.attended_at %}
+                                <span class="text-success fw-semibold">Present</span>
+                            {% elif registration.status == 'no_show' %}
+                                <span class="text-danger">Absent</span>
+                            {% else %}
+                                <span class="text-muted">Not recorded</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if registration.feedback_rating %}
+                                <strong>{{ registration.feedback_rating }}/5</strong>
+                                <div class="small text-muted">
+                                    {{ registration.feedback_comment or 'No written comment' }}
+                                </div>
+                            {% else %}
+                                <span class="text-muted">Not submitted</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if registration.status in ['registered', 'attended', 'no_show'] %}
+                            <form method="POST"
+                                  action="{{ url_for('admin.update_event_attendance', event_id=event.id, registration_id=registration.id) }}"
+                                  class="d-flex flex-wrap gap-2">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <select class="form-select form-select-sm"
+                                        name="attendance_status">
+                                    <option value="attended">Present</option>
+                                    <option value="no_show">Absent</option>
+                                    <option value="registered">Reset</option>
+                                </select>
+                                <button class="btn btn-sm btn-outline-primary">Save</button>
+                            </form>
+                            {% else %}
+                                <span class="text-muted">Waitlisted / cancelled</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5" class="text-center text-muted py-4">
+                        No registrations yet.
+                    </td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

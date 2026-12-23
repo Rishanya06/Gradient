@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}My Interviews | GRADIENT{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <p class="text-uppercase text-muted small mb-1">Student portal</p>
+            <h2 class="fw-bold mb-1">My Interviews</h2>
+            <p class="text-muted mb-0">View interview schedules and instructions from recruiters.</p>
+        </div>
+        <a href="{{ url_for('student.calendar') }}" class="btn btn-gradient">Open calendar</a>
+    </div>
+
+    {% for interview in interviews %}
+    <div class="card border-0 shadow-sm p-4 mb-3">
+        <div class="d-flex flex-wrap justify-content-between gap-2">
+            <div>
+                <h5 class="fw-bold mb-1">{{ interview.title }}</h5>
+                <p class="text-muted mb-1">{{ interview.application.opportunity.title }}</p>
+                <p class="mb-1"><strong>Company:</strong>
+                    {{ interview.application.opportunity.company.company_name }}</p>
+                <p class="mb-1"><strong>Date and time:</strong>
+                    {{ interview.scheduled_at.strftime("%d %b %Y, %I:%M %p") }}</p>
+                <p class="mb-1"><strong>Duration:</strong> {{ interview.duration_minutes }} minutes</p>
+                <p class="mb-1"><strong>Mode:</strong> {{ interview.mode|title }}</p>
+                {% if interview.meeting_details %}
+                    <p class="mb-1"><strong>Meeting details:</strong>
+                    {% if interview.mode == "online" %}
+                        <a href="{{ interview.meeting_details }}" target="_blank" rel="noopener noreferrer">Join interview</a>
+                    {% else %}
+                        {{ interview.meeting_details }}
+                    {% endif %}
+                    </p>
+                {% endif %}
+                {% if interview.instructions %}
+                    <p class="mb-1"><strong>Instructions:</strong> {{ interview.instructions }}</p>
+                {% endif %}
+            </div>
+            <span class="badge align-self-start
+                {% if interview.status == 'scheduled' %}text-bg-primary
+                {% elif interview.status == 'completed' %}text-bg-success
+                {% else %}text-bg-secondary{% endif %}">
+                {{ interview.status|title }}
+            </span>
+        </div>
+    </div>
+    {% else %}
+    <div class="card border-0 shadow-sm p-5 text-center">
+        <h5 class="fw-bold">No interviews scheduled</h5>
+        <p class="text-muted mb-0">When a recruiter schedules an interview, its details will appear here.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

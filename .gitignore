@@ -23,3 +23,6 @@ htmlcov/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Private student documents - never commit uploaded resumes
+instance/private_uploads/

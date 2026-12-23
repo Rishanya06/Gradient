@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}My Resume | GRADIENT{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="mb-4">
+        <a href="{{ url_for('student.dashboard') }}" class="text-decoration-none">
+            ← Back to dashboard
+        </a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4 p-md-5">
+                    <h2 class="fw-bold mb-2">My Saved Resume</h2>
+                    <p class="text-muted">
+                        Upload a resume once and reuse it when applying for opportunities.
+                        Each application receives its own separate document copy.
+                    </p>
+
+                    {% if profile.saved_resume_storage_name %}
+                        <div class="alert alert-success">
+                            <strong>Saved resume available</strong>
+                            <div class="small mt-1">
+                                {{ profile.saved_resume_original_filename }}
+                                {% if profile.saved_resume_size_bytes %}
+                                    · {{ "%.2f"|format(profile.saved_resume_size_bytes / 1048576) }} MB
+                                {% endif %}
+                            </div>
+                            <a href="{{ url_for('student.download_saved_resume') }}"
+                               class="btn btn-sm btn-outline-success mt-3">
+                                Download Saved Resume
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info">
+                            You have not uploaded a saved resume yet.
+                        </div>
+                    {% endif %}
+
+                    <form method="POST" enctype="multipart/form-data">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                        <div class="mb-3">
+                            <label for="resume_file" class="form-label fw-semibold">
+                                Upload Resume (PDF)
+                            </label>
+                            <input type="file"
+                                   class="form-control"
+                                   id="resume_file"
+                                   name="resume_file"
+                                   accept=".pdf,application/pdf"
+                                   required>
+                            <div class="form-text">
+                                PDF only. Maximum file size: 5 MB.
+                                Uploading a replacement does not change past applications.
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            Save Resume
+                        </button>
+                        <a href="{{ url_for('student.opportunities') }}"
+                           class="btn btn-outline-secondary ms-2">
+                            Browse Opportunities
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

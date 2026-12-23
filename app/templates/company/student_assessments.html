@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Verified Assessment Results | GRADIENT{% endblock %}
+{% block content %}
+<div class="container py-4"><a href="{{ url_for('company.students') }}">← Student directory</a>
+<h2 class="fw-bold mt-3">Verified Assessment Results</h2><p class="text-muted">Only completed and passed assessments are displayed.</p>
+{% for result in results %}
+<div class="card border-0 shadow-sm p-3 mb-3"><div class="d-flex justify-content-between gap-2"><div><h5>{{ result.assessment.title }}</h5><p class="text-muted mb-1">{{ result.assessment.category }} · {{ result.assessment.difficulty|title }}</p><small>Completed {{ result.submitted_at.strftime('%d %B %Y') }}</small></div><span class="badge text-bg-success">Passed</span></div>
+<strong class="mt-2">{{ result.score }} / {{ result.total_marks }}</strong>
+<a class="small mt-2" href="{{ url_for('student.verify_assessment_credential', verification_code=result.verification_code) }}">Verify credential</a>
+</div>
+{% else %}<p class="text-muted">No verified assessment results are available.</p>{% endfor %}
+</div>
+{% endblock %}

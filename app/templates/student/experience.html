@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}My Experience | GRADIENT{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+        <p class="text-uppercase text-muted small mb-1">Student portfolio</p>
+        <h2 class="fw-bold mb-1">Experience</h2>
+        <p class="text-muted mb-0">Record internships, employment, volunteering and other practical experience.</p>
+    </div>
+    <a class="btn btn-gradient" href="{{ url_for('student.experience_new') }}">+ Add Experience</a>
+</div>
+<div class="mb-3">
+    <a href="{{ url_for('student.dashboard') }}" class="text-decoration-none">← Back to dashboard</a>
+</div>
+
+{% if experiences %}
+<div class="row g-4">
+    {% for item in experiences %}
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100 p-4">
+            <h5 class="fw-bold mb-1">{{ item.role }}</h5>
+            <p class="text-primary fw-semibold mb-2">{{ item.organization }}</p>
+            <p class="text-muted">{{ item.description or "No description provided." }}</p>
+            <small class="text-muted mb-3">
+                {{ item.employment_type or 'Experience' }} ·
+                {{ item.start_date.strftime('%b %Y') if item.start_date else 'Start date not specified' }}
+                –
+                {{ 'Present' if item.currently_working else (item.end_date.strftime('%b %Y') if item.end_date else 'Not specified') }}
+            </small>
+            <div class="d-flex gap-2 mt-auto">
+                <a class="btn btn-outline-primary btn-sm"
+                   href="{{ url_for('student.experience_edit', experience_id=item.id) }}">Edit</a>
+                <form method="POST" action="{{ url_for('student.experience_delete', experience_id=item.id) }}"
+                      onsubmit="return confirm('Delete this experience?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-outline-danger btn-sm" type="submit">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card border-0 shadow-sm p-5 text-center">
+    <h5 class="fw-bold">No experience added yet</h5>
+    <p class="text-muted">Add internships, part-time roles, volunteering or other relevant experience.</p>
+    <a class="btn btn-gradient align-self-center" href="{{ url_for('student.experience_new') }}">Add your first experience</a>
+</div>
+{% endif %}
+{% endblock %}

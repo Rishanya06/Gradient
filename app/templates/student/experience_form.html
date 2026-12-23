@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if experience else 'Add' }} Experience | GRADIENT{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="mb-4">
+            <a href="{{ url_for('student.experience') }}" class="text-decoration-none">← Back to experience</a>
+            <h2 class="fw-bold mt-3">{{ 'Edit experience' if experience else 'Add experience' }}</h2>
+        </div>
+        <div class="card border-0 shadow-sm p-4">
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Role / designation *</label>
+                    <input class="form-control" name="role" maxlength="180" required
+                           value="{{ experience.role if experience else request.form.get('role', '') }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Organization *</label>
+                    <input class="form-control" name="organization" maxlength="180" required
+                           value="{{ experience.organization if experience else request.form.get('organization', '') }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Experience type</label>
+                    {% set selected_type = experience.employment_type if experience else request.form.get('employment_type', '') %}
+                    <select class="form-select" name="employment_type">
+                        <option value="">Select type</option>
+                        {% for kind in ['Internship', 'Full-time', 'Part-time', 'Contract', 'Volunteer', 'Other'] %}
+                        <option value="{{ kind }}" {% if selected_type == kind %}selected{% endif %}>{{ kind }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Description</label>
+                    <textarea class="form-control" name="description" rows="5" maxlength="5000">{{ experience.description if experience else request.form.get('description', '') }}</textarea>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold">Start date</label>
+                        <input class="form-control" type="date" name="start_date"
+                               value="{{ experience.start_date.isoformat() if experience and experience.start_date else request.form.get('start_date', '') }}">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold">End date</label>
+                        <input class="form-control" type="date" name="end_date"
+                               value="{{ experience.end_date.isoformat() if experience and experience.end_date else request.form.get('end_date', '') }}">
+                    </div>
+                </div>
+                <div class="form-check mb-4">
+                    <input class="form-check-input" type="checkbox" name="currently_working" id="currently_working"
+                           {% if experience and experience.currently_working or request.form.get('currently_working') %}checked{% endif %}>
+                    <label class="form-check-label" for="currently_working">I currently work here</label>
+                </div>
+                <button class="btn btn-gradient" type="submit">Save Experience</button>
+                <a class="btn btn-outline-secondary ms-2" href="{{ url_for('student.experience') }}">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

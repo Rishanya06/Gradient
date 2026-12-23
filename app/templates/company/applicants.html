@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Applicant Management</h2>
+            <p class="text-muted mb-0">
+                Review candidates who have applied to your opportunities.
+            </p>
+        </div>
+        <a href="{{ url_for('company.dashboard') }}" class="btn btn-outline-primary">
+            Back to Dashboard
+        </a>
+    </div>
+
+    {% if applications %}
+        <div class="row g-3">
+            {% for application in applications %}
+                {% set student = application.student %}
+                {% set user = student.user %}
+
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-4">
+
+                            <div class="d-flex flex-wrap justify-content-between gap-3">
+                                <div>
+                                    <h5 class="fw-bold mb-1">
+                                        {{ user.full_name }}
+                                    </h5>
+
+                                    <p class="text-muted mb-1">
+                                        {{ student.department or 'Department not provided' }}
+                                        ·
+                                        {{ student.programme or 'Programme not provided' }}
+                                    </p>
+
+                                    <p class="mb-1">
+                                        <strong>Opportunity:</strong>
+                                        {{ application.opportunity.title }}
+                                    </p>
+
+                                    <small class="text-muted">
+                                        Applied:
+                                        {{ application.submitted_at.strftime('%d %b %Y') }}
+                                    </small>
+                                </div>
+
+                                <div>
+                                    {% set colors = {
+                                        'submitted': 'primary',
+                                        'under_review': 'info',
+                                        'shortlisted': 'success',
+                                        'rejected': 'danger',
+                                        'selected': 'success',
+                                        'withdrawn': 'secondary'
+                                    } %}
+
+                                    <span class="badge text-bg-{{ colors.get(application.status, 'secondary') }}">
+                                        {{ application.status.replace('_', ' ')|title }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <hr>
+
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <strong>CGPA</strong>
+                                    <p class="text-muted mb-0">
+                                        {{ student.cgpa if student.cgpa is not none else 'Not provided' }}
+                                    </p>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <strong>Graduation Year</strong>
+                                    <p class="text-muted mb-0">
+                                        {{ student.graduation_year or 'Not provided' }}
+                                    </p>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <strong>Active Backlogs</strong>
+                                    <p class="text-muted mb-0">
+                                        {{ student.active_backlogs if student.active_backlogs is not none else 'Not provided' }}
+                                    </p>
+                                </div>
+                            </div>
+
+                            {% if student.details %}
+                                <div class="mt-3">
+                                    <strong>Technical Skills</strong>
+                                    <p class="text-muted mb-0">
+                                        {{ student.details.technical_skills or 'Not provided' }}
+                                    </p>
+                                </div>
+                            {% endif %}
+
+                            {% if application.cover_letter %}
+                                <div class="mt-3">
+                                    <strong>Cover Letter</strong>
+                                    <p class="text-muted mb-0">
+                                        {{ application.cover_letter }}
+                                    </p>
+                                </div>
+                            {% endif %}
+
+                            <div class="mt-3">
+                                <strong>Submitted Resume</strong>
+                                {% if application.resume_storage_name %}
+                                    <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+                                        <span class="text-muted small">
+                                            {{ application.resume_original_filename or 'Resume.pdf' }}
+                                        </span>
+                                        <a href="{{ url_for('company.download_application_resume', application_id=application.id) }}"
+                                           class="btn btn-sm btn-outline-primary">
+                                            Download Submitted Resume
+                                        </a>
+                                    </div>
+                                {% else %}
+                                    <p class="text-muted small mb-0">
+                                        No resume was attached to this application.
+                                    </p>
+                                {% endif %}
+                            </div>
+
+                            {% if application.recruiter_notes %}
+                                <div class="mt-3">
+                                    <strong>Previous Recruiter Note</strong>
+                                    <p class="text-muted mb-0">
+                                        {{ application.recruiter_notes }}
+                                    </p>
+                                </div>
+                            {% endif %}
+
+                            <div class="d-flex flex-wrap gap-2 mt-3">
+                                <a
+                                    href="{{ url_for('company.student_portfolio', student_profile_id=student.id) }}"
+                                    class="btn btn-sm btn-outline-primary">
+                                    View Student Portfolio
+                                </a>
+                                <a
+                                    href="{{ url_for('company.recruitment_rounds', opportunity_id=application.opportunity.id) }}"
+                                    class="btn btn-sm btn-primary">
+                                    <i class="bi bi-diagram-3"></i>
+                                    Manage Recruitment Pipeline
+                                </a>
+                            </div>
+
+                            {% if application.status not in ['withdrawn', 'rejected', 'selected'] %}
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('company.update_application_status', application_id=application.id) }}"
+                                    class="border-top mt-4 pt-3">
+
+                                    <input
+                                        type="hidden"
+                                        name="csrf_token"
+                                        value="{{ csrf_token() }}">
+
+                                    <div class="row g-3 align-items-end">
+                                        <div class="col-md-4">
+                                            <label class="form-label fw-semibold">
+                                                Update Status
+                                            </label>
+
+                                            <select name="status" class="form-select" required>
+                                                <option value="under_review"
+                                                    {% if application.status == 'under_review' %}selected{% endif %}>
+                                                    Under Review
+                                                </option>
+                                                <option value="shortlisted"
+                                                    {% if application.status == 'shortlisted' %}selected{% endif %}>
+                                                    Shortlisted
+                                                </option>
+                                                <option value="rejected">Rejected</option>
+
+                                                {% if application.status == 'shortlisted' %}
+                                                    <option value="selected">Selected</option>
+                                                {% endif %}
+                                            </select>
+                                        </div>
+
+                                        <div class="col-md-5">
+                                            <label class="form-label fw-semibold">
+                                                Recruiter Notes (Optional)
+                                            </label>
+                                            <input
+                                                type="text"
+                                                name="recruiter_notes"
+                                                class="form-control"
+                                                maxlength="2000"
+                                                value="{{ application.recruiter_notes or '' }}"
+                                                placeholder="Add feedback or internal notes">
+                                        </div>
+
+                                        <div class="col-md-3">
+                                            <button type="submit" class="btn btn-primary w-100">
+                                                Update Application
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+                            {% endif %}
+
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+    {% else %}
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <h5 class="fw-bold">No applicants yet</h5>
+                <p class="text-muted mb-0">
+                    Applications submitted to your opportunities will appear here.
+                </p>
+            </div>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

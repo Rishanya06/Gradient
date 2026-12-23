@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Placement Analytics | GRADIENT{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <h2 class="fw-bold">Placement Analytics</h2>
+    <p class="text-muted">Institution-wide recruitment and engagement overview.</p>
+
+    <h5 class="fw-bold mt-4 mb-3">Student and company overview</h5>
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm p-3 h-100">
+            <small class="text-muted">Students</small><h2>{{ student_count }}</h2></div></div>
+        <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm p-3 h-100">
+            <small class="text-muted">Verified companies</small><h2 class="text-success">{{ company_counts.verified }}</h2></div></div>
+        <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm p-3 h-100">
+            <small class="text-muted">Pending companies</small><h2>{{ company_counts.pending }}</h2></div></div>
+        <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm p-3 h-100">
+            <small class="text-muted">Rejected companies</small><h2>{{ company_counts.rejected }}</h2></div></div>
+    </div>
+
+    <h5 class="fw-bold mb-3">Recruitment opportunities</h5>
+    <div class="row g-3 mb-4">
+        {% for status, count in opportunity_counts.items() %}
+        <div class="col-6 col-lg-4"><div class="card border-0 shadow-sm p-3">
+            <small class="text-muted">{{ status|replace('_',' ')|title }}</small><h2>{{ count }}</h2>
+        </div></div>
+        {% endfor %}
+    </div>
+
+    <h5 class="fw-bold mb-3">Application pipeline</h5>
+    <div class="row g-3 mb-4">
+        {% for status, count in application_counts.items() %}
+        <div class="col-6 col-lg-4"><div class="card border-0 shadow-sm p-3">
+            <small class="text-muted">{{ status|replace('_',' ')|title }}</small><h2>{{ count }}</h2>
+        </div></div>
+        {% endfor %}
+    </div>
+
+    <h5 class="fw-bold mb-3">Campus engagement</h5>
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm p-3">
+            <small class="text-muted">Total events</small><h2>{{ event_count }}</h2></div></div>
+        <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm p-3">
+            <small class="text-muted">Published events</small><h2>{{ published_event_count }}</h2></div></div>
+        <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm p-3">
+            <small class="text-muted">Active registrations</small><h2>{{ registration_count }}</h2></div></div>
+        <div class="col-6 col-lg-3"><div class="card border-0 shadow-sm p-3">
+            <small class="text-muted">Achievement awards</small><h2>{{ achievement_count }}</h2></div></div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-primary" href="{{ url_for('admin.student_management') }}">Manage students</a>
+        <a class="btn btn-outline-primary" href="{{ url_for('admin.company_directory') }}">Company directory</a>
+        <a class="btn btn-outline-primary" href="{{ url_for('admin.events_management') }}">Manage events</a>
+        <a class="btn btn-outline-primary" href="{{ url_for('admin.achievements_management') }}">Manage achievements</a>
+    </div>
+</div>
+{% endblock %}

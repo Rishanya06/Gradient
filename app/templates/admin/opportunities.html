@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}Opportunity Review | GRADIENT{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h2 class="fw-bold gradient-text">Opportunity Moderation</h2>
+        <p class="text-muted mb-0">
+            Review recruitment opportunities submitted by verified companies.
+        </p>
+    </div>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary">
+        Back to Dashboard
+    </a>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+    {% for value, label in [
+        ('pending', 'Pending Review'),
+        ('approved', 'Approved'),
+        ('rejected', 'Rejected')
+    ] %}
+    <a href="{{ url_for('admin.opportunities', status=value) }}"
+       class="btn {{ 'btn-gradient' if selected_status == value else 'btn-outline-secondary' }}">
+        {{ label }}
+    </a>
+    {% endfor %}
+</div>
+
+{% if opportunities %}
+    <div class="row g-4">
+        {% for opportunity in opportunities %}
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+                        <div>
+                            <h5 class="fw-bold mb-1">{{ opportunity.title }}</h5>
+                            <p class="text-muted mb-0">
+                                {{ opportunity.company.company_name }}
+                            </p>
+                        </div>
+
+                        <span class="badge
+                            {% if opportunity.status == 'approved' %}bg-success
+                            {% elif opportunity.status == 'rejected' %}bg-danger
+                            {% else %}bg-warning text-dark{% endif %}">
+                            {{ opportunity.status|capitalize }}
+                        </span>
+                    </div>
+
+                    <p>{{ opportunity.description }}</p>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <small class="text-muted">Role</small>
+                            <div>{{ opportunity.role_type|replace('_', ' ')|title }}</div>
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted">Location / Work mode</small>
+                            <div>
+                                {{ opportunity.location or 'Not specified' }}
+                                · {{ opportunity.work_mode|title }}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted">Application deadline</small>
+                            <div>{{ opportunity.application_deadline.strftime('%d %b %Y') }}</div>
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted">Eligible departments</small>
+                            <div>{{ opportunity.eligible_departments or 'All departments' }}</div>
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted">Graduation years</small>
+                            <div>{{ opportunity.eligible_graduation_years or 'Not specified' }}</div>
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted">Minimum CGPA / Maximum backlogs</small>
+                            <div>{{ opportunity.min_cgpa }} / {{ opportunity.max_active_backlogs }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <small class="text-muted">Required skills</small>
+                            <div>{{ opportunity.required_skills or 'Not specified' }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <small class="text-muted">Preferred skills</small>
+                            <div>{{ opportunity.preferred_skills or 'Not specified' }}</div>
+                        </div>
+                    </div>
+
+                    {% if opportunity.rejection_reason %}
+                    <div class="alert alert-danger">
+                        <strong>Previous rejection reason:</strong>
+                        {{ opportunity.rejection_reason }}
+                    </div>
+                    {% endif %}
+
+                    {% if selected_status == 'pending' %}
+                    <hr>
+
+                    <div class="d-flex flex-wrap gap-3 align-items-start">
+                        <form method="POST"
+                              action="{{ url_for('admin.approve_opportunity', opportunity_id=opportunity.id) }}"
+                              onsubmit="return confirm('Approve this opportunity?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-success">
+                                Approve Opportunity
+                            </button>
+                        </form>
+
+                        <form method="POST"
+                              action="{{ url_for('admin.reject_opportunity', opportunity_id=opportunity.id) }}"
+                              class="flex-grow-1"
+                              style="min-width: 260px;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <label class="form-label fw-semibold">
+                                Rejection reason (required)
+                            </label>
+                            <textarea name="rejection_reason"
+                                      class="form-control mb-2"
+                                      rows="2"
+                                      minlength="5"
+                                      maxlength="1000"
+                                      required
+                                      placeholder="Explain why this opportunity is being rejected."></textarea>
+                            <button type="submit" class="btn btn-outline-danger">
+                                Reject Opportunity
+                            </button>
+                        </form>
+                    </div>
+                    {% else %}
+                    <p class="text-muted small mb-0">
+                        {% if opportunity.reviewed_at %}
+                            Reviewed on {{ opportunity.reviewed_at.strftime('%d %b %Y, %H:%M') }}
+                        {% endif %}
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card border-0 shadow-sm">
+        <div class="card-body text-center py-5">
+            <h5 class="fw-bold">No {{ selected_status }} opportunities</h5>
+            <p class="text-muted mb-0">
+                Opportunities with this status will appear here.
+            </p>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

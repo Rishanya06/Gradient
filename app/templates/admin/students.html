@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Student Management | GRADIENT{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+        <div>
+            <h2 class="fw-bold">Student Management</h2>
+            <p class="text-muted mb-0">Institutional student directory and academic overview.</p>
+        </div>
+        <a class="btn btn-outline-primary" href="{{ url_for('admin.analytics') }}">View analytics</a>
+    </div>
+
+    <div class="card border-0 shadow-sm p-3 mb-4">
+        <form method="GET" class="row g-2">
+            <div class="col-md-5">
+                <input class="form-control" name="q" value="{{ query }}"
+                       placeholder="Search name, email or register number">
+            </div>
+            <div class="col-md-3">
+                <select class="form-select" name="department">
+                    <option value="">All departments</option>
+                    {% for d in departments %}
+                    <option value="{{ d }}" {% if selected_department == d %}selected{% endif %}>{{ d }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <input class="form-control" type="number" name="year"
+                       value="{{ selected_year }}" placeholder="Graduation year">
+            </div>
+            <div class="col-md-2 d-grid">
+                <button class="btn btn-primary">Filter</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr>
+                    <th>Student</th><th>Register number</th><th>Department</th>
+                    <th>Graduation</th><th>CGPA</th>
+                </tr></thead>
+                <tbody>
+                {% for s in students %}
+                    <tr>
+                        <td><strong>{{ s.user.full_name }}</strong><br>
+                            <small class="text-muted">{{ s.user.email }}</small></td>
+                        <td>{{ s.register_number or '—' }}</td>
+                        <td>{{ s.department or '—' }}</td>
+                        <td>{{ s.graduation_year or '—' }}</td>
+                        <td>{{ s.cgpa if s.cgpa is not none else '—' }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5" class="text-center text-muted py-4">No students found.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="card-body text-muted small">Showing up to 250 matching students.</div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Company Directory | GRADIENT{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <h2 class="fw-bold">Institutional Company Directory</h2>
+    <p class="text-muted">Review companies registered with your institution.</p>
+
+    <div class="card border-0 shadow-sm p-3 mb-4">
+        <form method="GET" class="row g-2">
+            <div class="col-md-7">
+                <input class="form-control" name="q" value="{{ query }}"
+                       placeholder="Search company contact or email">
+            </div>
+            <div class="col-md-3">
+                <select class="form-select" name="status">
+                    <option value="">All verification statuses</option>
+                    {% for s in ['pending','verified','rejected'] %}
+                    <option value="{{ s }}" {% if selected_status == s %}selected{% endif %}>{{ s|title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-grid"><button class="btn btn-primary">Filter</button></div>
+        </form>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Company contact</th><th>Email</th><th>Verification</th><th>Action</th></tr></thead>
+                <tbody>
+                {% for company in companies %}
+                    <tr>
+                        <td>{{ company.user.full_name }}</td>
+                        <td>{{ company.user.email }}</td>
+                        <td>
+                            {% if company.verification_status == 'verified' %}
+                            <span class="badge bg-success">Verified</span>
+                            {% elif company.verification_status == 'rejected' %}
+                            <span class="badge bg-danger">Rejected</span>
+                            {% else %}
+                            <span class="badge bg-warning text-dark">Pending</span>
+                            {% endif %}
+                        </td>
+                        <td><a class="btn btn-sm btn-outline-primary"
+                               href="{{ url_for('admin.companies') }}">Review companies</a></td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="4" class="text-center text-muted py-4">No companies found.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

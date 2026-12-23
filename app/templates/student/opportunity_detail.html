@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+{% block title %}{{ opportunity.title }} | GRADIENT{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="mb-4">
+        <a href="{{ url_for('student.opportunities') }}" class="text-decoration-none">
+            ← Back to opportunities
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm p-4 p-md-5 mb-4">
+        <p class="text-primary fw-semibold mb-1">{{ opportunity.company.company_name }}</p>
+        <h2 class="fw-bold mb-2">{{ opportunity.title }}</h2>
+        <p class="text-muted mb-3">
+            {{ opportunity.role_type|replace('_', ' ')|title }}
+            · {{ opportunity.work_mode|title }}
+            {% if opportunity.location %} · {{ opportunity.location }}{% endif %}
+        </p>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <small class="text-muted">Application deadline</small>
+                <div class="fw-semibold">{{ opportunity.application_deadline.strftime("%d %b %Y") }}</div>
+            </div>
+            <div class="col-md-4">
+                <small class="text-muted">Compensation</small>
+                <div class="fw-semibold">{{ opportunity.compensation or "Not specified" }}</div>
+            </div>
+            <div class="col-md-4">
+                <small class="text-muted">Work mode</small>
+                <div class="fw-semibold">{{ opportunity.work_mode|title }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm p-4 mb-4">
+                <h5 class="fw-bold mb-3">Role description</h5>
+                <p class="mb-0" style="white-space: pre-line;">{{ opportunity.description }}</p>
+            </div>
+
+            <div class="card border-0 shadow-sm p-4">
+                <h5 class="fw-bold mb-3">Eligibility criteria</h5>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <small class="text-muted">Eligible departments</small>
+                        <p class="fw-semibold">{{ opportunity.eligible_departments or "All departments" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <small class="text-muted">Graduation years</small>
+                        <p class="fw-semibold">{{ opportunity.eligible_graduation_years or "All graduation years" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <small class="text-muted">Minimum CGPA</small>
+                        <p class="fw-semibold">{{ "%.2f"|format(opportunity.min_cgpa) }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <small class="text-muted">Maximum active backlogs</small>
+                        <p class="fw-semibold">{{ opportunity.max_active_backlogs }}</p>
+                    </div>
+                </div>
+
+                <hr>
+                <h6 class="fw-bold">Required skills</h6>
+                <p>{{ opportunity.required_skills or "Not specified" }}</p>
+                <h6 class="fw-bold">Preferred skills</h6>
+                <p class="mb-0">{{ opportunity.preferred_skills or "Not specified" }}</p>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm p-4 mb-4">
+                <h5 class="fw-bold mb-3">Your eligibility assessment</h5>
+
+                {% if eligibility.eligible %}
+                <div class="alert alert-success">
+                    <strong>You meet all mandatory criteria.</strong>
+                    <div class="small">You can proceed to the application stage when applications are enabled.</div>
+                </div>
+                {% else %}
+                <div class="alert alert-warning">
+                    <strong>You do not currently meet all mandatory criteria.</strong>
+                    <div class="small">Review the failed requirements below. Skill overlap cannot override these requirements.</div>
+                </div>
+                {% endif %}
+
+                {% if eligibility.checks %}
+                    {% for check in eligibility.checks %}
+                    <div class="d-flex gap-2 mb-3">
+                        {% if check.passed %}
+                        <span class="text-success fw-bold">✓</span>
+                        {% else %}
+                        <span class="text-danger fw-bold">✕</span>
+                        {% endif %}
+                        <div>
+                            <div class="fw-semibold">{{ check.name }}</div>
+                            <small class="text-muted">{{ check.detail }}</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted mb-0">No additional mandatory academic restrictions were specified.</p>
+                {% endif %}
+            </div>
+
+            <div class="card border-0 shadow-sm p-4">
+                <h5 class="fw-bold mb-2">Your skill match</h5>
+                {% if skills.score is not none %}
+                <h2 class="fw-bold gradient-text">{{ skills.score }}%</h2>
+                <div class="progress mb-3" style="height: 9px;">
+                    <div class="progress-bar" role="progressbar"
+                         style="width: {{ skills.score }}%;"
+                         aria-valuenow="{{ skills.score }}"
+                         aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+                {% else %}
+                <p class="text-muted">The recruiter has not specified skills for this opportunity.</p>
+                {% endif %}
+
+                {% if skills.matched_required %}
+                <p class="small text-success mb-2">
+                    <strong>Matched required skills:</strong>
+                    {{ skills.matched_required|join(", ") }}
+                </p>
+                {% endif %}
+
+                {% if skills.missing_required %}
+                <p class="small text-danger mb-2">
+                    <strong>Required skills not listed in your profile:</strong>
+                    {{ skills.missing_required|join(", ") }}
+                </p>
+                {% endif %}
+
+                {% if skills.matched_preferred %}
+                <p class="small text-muted mb-0">
+                    <strong>Matched preferred skills:</strong>
+                    {{ skills.matched_preferred|join(", ") }}
+                </p>
+                {% endif %}
+
+                <small class="text-muted mt-3">
+                    This is a profile-based skill overlap estimate, not an eligibility decision.
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+    <div class="card border-0 shadow-sm mt-4">
+        <div class="card-body p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <h5 class="fw-bold mb-1">Apply for this opportunity</h5>
+                    <p class="text-muted small mb-0">
+                        Submit your resume and a cover letter to complete your application.
+                    </p>
+                </div>
+                <a href="{{ url_for('student.manage_resume') }}"
+                   class="btn btn-sm btn-outline-primary">
+                    Manage Saved Resume
+                </a>
+            </div>
+
+            {% if eligibility.eligible %}
+                <form method="POST"
+                      enctype="multipart/form-data"
+                      action="{{ url_for('student.apply_to_opportunity', opportunity_id=opportunity.id) }}"
+                      class="mt-4">
+
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <label class="form-label fw-semibold">Resume</label>
+
+                    {% if current_user.student_profile.saved_resume_storage_name %}
+                        <div class="form-check border rounded p-3 ps-5 mb-2">
+                            <input class="form-check-input"
+                                   type="radio"
+                                   name="resume_source"
+                                   id="resume_saved"
+                                   value="saved"
+                                   checked>
+                            <label class="form-check-label" for="resume_saved">
+                                <strong>Use my saved resume</strong>
+                                <div class="small text-muted">
+                                    {{ current_user.student_profile.saved_resume_original_filename }}
+                                </div>
+                            </label>
+                        </div>
+                    {% endif %}
+
+                    <div class="form-check border rounded p-3 ps-5 mb-2">
+                        <input class="form-check-input"
+                               type="radio"
+                               name="resume_source"
+                               id="resume_upload"
+                               value="upload"
+                               {% if not current_user.student_profile.saved_resume_storage_name %}checked{% endif %}>
+                        <label class="form-check-label" for="resume_upload">
+                            <strong>Upload a different resume</strong>
+                            <div class="small text-muted">
+                                PDF format only, maximum 5 MB.
+                            </div>
+                        </label>
+                        <input type="file"
+                               class="form-control mt-2"
+                               name="resume_file"
+                               id="resume_file"
+                               accept=".pdf,application/pdf">
+                    </div>
+
+                    <div class="mb-3 mt-4">
+                        <label for="cover_letter" class="form-label fw-semibold">
+                            Cover Letter <span class="text-danger">*</span>
+                        </label>
+                        <textarea class="form-control"
+                                  id="cover_letter"
+                                  name="cover_letter"
+                                  rows="6"
+                                  maxlength="5000"
+                                  required
+                                  placeholder="Explain why you are interested in this opportunity, the relevant skills you bring, and what you hope to contribute."></textarea>
+                        <div class="form-text">Required. Maximum 5,000 characters.</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        Submit Application
+                    </button>
+                </form>
+            {% else %}
+                <div class="alert alert-warning mt-3 mb-0">
+                    You currently do not meet all mandatory criteria.
+                    You cannot apply for this opportunity.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+{% endblock %}
