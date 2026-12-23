@@ -285,6 +285,72 @@ def create_app(config_class=Config):
         click.echo("Administrator account created successfully.")
 
 
+    @app.cli.command("provision-admin")
+    def provision_admin_from_env():
+        """Create the deployment administrator from protected environment variables."""
+        name = os.getenv("GRADIENT_ADMIN_NAME", "").strip()
+        email = os.getenv("GRADIENT_ADMIN_EMAIL", "").strip().lower()
+        password = os.getenv("GRADIENT_ADMIN_PASSWORD", "")
+
+        if not name or "@" not in email or len(password) < 12:
+            raise click.ClickException(
+                "Set GRADIENT_ADMIN_NAME, GRADIENT_ADMIN_EMAIL and "
+                "a GRADIENT_ADMIN_PASSWORD of at least 12 characters."
+            )
+
+        if email in set(app.config["DEMO_ACCOUNT_EMAILS"].values()):
+            raise click.ClickException(
+                "The permanent administrator email cannot be a demo account."
+            )
+
+        existing = db.session.execute(
+            select(User).filter_by(email=email)
+        ).scalar_one_or_none()
+
+        if existing:
+            if existing.role != "admin":
+                raise click.ClickException(
+                    "That email already belongs to a non-admin account."
+                )
+
+            profile = db.session.execute(
+                select(AdminProfile).filter_by(user_id=existing.id)
+            ).scalar_one_or_none()
+
+            if profile is None:
+                db.session.add(AdminProfile(
+                    user_id=existing.id,
+                    designation="Placement Administrator",
+                ))
+                db.session.commit()
+
+            click.echo("Administrator already exists; credentials were not changed.")
+            return
+
+        institution = db.session.execute(
+            select(Institution).filter_by(code="SRMIST")
+        ).scalar_one_or_none()
+
+        user = User(
+            full_name=name,
+            email=email,
+            role="admin",
+            account_status="active",
+            institution_id=institution.id if institution else None,
+        )
+        user.set_password(password)
+        db.session.add(user)
+        db.session.flush()
+
+        db.session.add(AdminProfile(
+            user_id=user.id,
+            designation="Placement Administrator",
+        ))
+        db.session.commit()
+
+        click.echo("Deployment administrator provisioned successfully.")
+
+
     @app.cli.command("migrate-application-documents")
     def migrate_application_documents():
         """Add private resume metadata columns without deleting existing data."""
