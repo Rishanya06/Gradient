@@ -18,12 +18,6 @@ auth_bp = Blueprint("auth", __name__)
 @auth_bp.before_app_request
 def gradient_demo_safety_guard():
     """Keep public demonstration accounts read-only."""
-    if (
-        current_app.config.get("DEMO_MODE")
-        and request.path.startswith("/register")
-    ):
-        abort(404)
-
     if not current_app.config.get("DEMO_MODE"):
         return None
 
