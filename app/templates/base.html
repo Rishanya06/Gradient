@@ -35,7 +35,7 @@
 
             <div class="collapse navbar-collapse" id="gradientNavigation">
                 {% if current_user.is_authenticated and current_user.role == "student" %}
-                <div class="navbar-nav gradient-nav-links ms-xl-5">
+                <div class="navbar-nav gradient-nav-links student-nav-links ms-xl-5">
                     <a class="nav-link" href="{{ url_for('auth.dashboard') }}"><i class="bi bi-grid-1x2"></i> Overview</a>
                     <a class="nav-link" href="{{ url_for('student.opportunities') }}"><i class="bi bi-briefcase"></i> Opportunities</a>
                     <a class="nav-link" href="{{ url_for('student.manage_resume') }}"><i class="bi bi-file-earmark-person"></i> Resume</a>
@@ -64,6 +64,8 @@
                 </div>
                 {% endif %}
 
+            </div>
+
                 {% if current_user.is_authenticated %}
                 <div class="navbar-account ms-xl-auto">
                     <div class="account-identity">
@@ -78,7 +80,6 @@
                     </a>
                 </div>
                 {% endif %}
-            </div>
         </div>
     </nav>
 

@@ -772,3 +772,103 @@ hr { border-color:#e9eaf3; opacity:1; }
         scroll-behavior: auto !important;
     }
 }
+
+
+/* GRADIENT_SIGNOUT_VISIBILITY_FIX */
+.gradient-nav-container {
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+}
+
+.gradient-nav-container > .navbar-account {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 12px !important;
+    margin-left: auto !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    position: relative !important;
+    z-index: 1050 !important;
+    flex-shrink: 0 !important;
+}
+
+.navbar-account .btn-logout {
+    display: inline-flex !important;
+    align-items: center !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    white-space: nowrap !important;
+    position: relative !important;
+    z-index: 1051 !important;
+}
+
+@media (max-width: 1199.98px) {
+    .gradient-nav-container > .navbar-account {
+        width: 100% !important;
+        justify-content: flex-end !important;
+        margin: 8px 0 !important;
+        padding: 8px 12px !important;
+    }
+}
+/* END GRADIENT_SIGNOUT_VISIBILITY_FIX */
+
+
+/* GRADIENT_STUDENT_NAV_SIGNOUT_FIX */
+
+/* Keep the account section visible and reserve space for it. */
+.gradient-nav-container {
+    position: relative;
+}
+
+.gradient-nav-container > .navbar-account {
+    flex: 0 0 auto;
+    margin-left: auto;
+    white-space: nowrap;
+    z-index: 5;
+}
+
+/* Student has more navigation links than other portals. */
+.student-nav-links {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+}
+
+.student-nav-links .nav-link {
+    flex: 0 0 auto;
+    padding-left: 7px !important;
+    padding-right: 7px !important;
+    font-size: 11px;
+}
+
+/* On smaller screens, show the account section on its own row. */
+@media (max-width: 1199.98px) {
+    .gradient-nav-container {
+        flex-wrap: wrap;
+    }
+
+    .gradient-nav-container > .navbar-account {
+        display: flex !important;
+        width: 100%;
+        flex: 0 0 100%;
+        justify-content: space-between;
+        order: 3;
+        margin: 8px 0 4px !important;
+        padding: 12px 0;
+        border-top: 1px solid rgba(255,255,255,.1);
+    }
+
+    .student-nav-links {
+        width: 100%;
+        max-width: 100%;
+        flex-wrap: wrap;
+        overflow: visible;
+    }
+}
+
+/* END GRADIENT_STUDENT_NAV_SIGNOUT_FIX */
