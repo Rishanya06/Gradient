@@ -82,6 +82,22 @@
         </div>
     </nav>
 
+    {% if demo_mode and is_demo_account %}
+    <div class="container-fluid gradient-content pt-3">
+        <div class="alert alert-warning d-flex align-items-center gap-2 mb-0"
+             role="status">
+            <i class="bi bi-info-circle-fill"></i>
+            <div>
+                <strong>DEMO MODE · SAMPLE ACCOUNT</strong>
+                <div class="small">
+                    You are exploring a read-only demonstration. Changes to records are disabled.
+                    Do not enter real personal or confidential information.
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
     <main class="gradient-main">
         <div class="container-fluid gradient-content">
             {% with messages = get_flashed_messages(with_categories=true) %}

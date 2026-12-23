@@ -1,7 +1,7 @@
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_user, logout_user, login_required
 
 from app.extensions import db
@@ -13,6 +13,69 @@ from app.models import (
 )
 
 auth_bp = Blueprint("auth", __name__)
+
+
+@auth_bp.before_app_request
+def gradient_demo_safety_guard():
+    """Keep public demonstration accounts read-only."""
+    if (
+        current_app.config.get("DEMO_MODE")
+        and request.path.startswith("/register")
+    ):
+        abort(404)
+
+    if not current_app.config.get("DEMO_MODE"):
+        return None
+
+    if (
+        current_user.is_authenticated
+        and current_user.email
+        in current_app.config.get("DEMO_ACCOUNT_EMAILS", {}).values()
+        and request.method in {"POST", "PUT", "PATCH", "DELETE"}
+    ):
+        abort(403)
+
+    return None
+
+
+@auth_bp.route("/demo/<role>", methods=["POST"])
+def demo_login(role):
+    """Sign into one of the pre-provisioned read-only demo accounts."""
+    if not current_app.config.get("DEMO_MODE"):
+        abort(404)
+
+    if role not in {"student", "company", "admin"}:
+        abort(404)
+
+    if current_user.is_authenticated:
+        return redirect(url_for("auth.dashboard"))
+
+    email = current_app.config["DEMO_ACCOUNT_EMAILS"][role]
+    user = db.session.execute(
+        select(User).filter_by(email=email, role=role)
+    ).scalar_one_or_none()
+
+    if not user or not user.is_active:
+        flash(
+            "The demonstration account is not ready yet. Please try again shortly.",
+            "warning",
+        )
+        return redirect(url_for("auth.login"))
+
+    if role == "company":
+        profile = user.company_profile
+        if not profile or profile.verification_status != "verified":
+            flash("The company demonstration account is not ready.", "warning")
+            return redirect(url_for("auth.login"))
+
+    login_user(user)
+    flash(
+        f"You are exploring the GRADIENT {role} demonstration portal. "
+        "Demo accounts are read-only.",
+        "info",
+    )
+    return redirect(url_for("auth.dashboard"))
+
 
 
 def get_default_institution():
