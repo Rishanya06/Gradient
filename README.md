@@ -180,23 +180,14 @@ Never enable Flask debug mode in production.
 - Secure session cookie settings
 - Production secret-key enforcement
 
-## Initial Institution
 
-SRM Institute of Science and Technology
+**GRADIENT — All in one campus placement.**
 
-Institution code: `SRMIST`
-
-Initial registration email domain: `srmist.edu.in`
-
-The architecture is designed to support additional institutions.
-
----
-
-**GRADIENT — From Potential to Possibility.**
-
+Built by: Rishanya Shamganth
 
 ## Free Render Demonstration
 
 See [RENDER_DEMO.md](RENDER_DEMO.md) before deploying.
 This free deployment uses temporary local storage and is not
 suitable for real student or recruiter data.
+
