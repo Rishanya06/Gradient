@@ -4,18 +4,185 @@
 
 {% block content %}
 <div class="gradient-login-page">
-    <div class="row justify-content-center align-items-center g-4">
-        <div class="col-12 col-lg-5">
-            <div class="card border-0 shadow-lg login-card">
+    <div class="row align-items-center g-4 g-xl-5">
+
+        <!-- PRODUCT INTRODUCTION -->
+        <div class="col-12 col-lg-7 order-1">
+            <section class="gradient-product-panel">
+
+                <div class="gradient-product-eyebrow">
+                    <span class="gradient-product-dot"></span>
+                    ONE CONNECTED CAMPUS PLATFORM
+                </div>
+
+                <h1 class="gradient-product-heading">
+                    Your next opportunity.
+                    <span>One connected platform.</span>
+                </h1>
+
+                <p class="gradient-product-description">
+                    Placements for students, recruiters and placement teams
+                    in one place. Discover opportunities, manage applications
+                    and coordinate recruitment from a single platform.
+                </p>
+
+                <div class="gradient-product-divider"></div>
+
+                <div class="gradient-product-section-heading">
+                    <span>EXPLORE THE THREE PORTALS</span>
+                    <span class="gradient-product-section-line"></span>
+                </div>
+
+                <div class="gradient-portal-list">
+
+                    <!-- STUDENT -->
+                    {% if demo_mode %}
+                    <form method="POST"
+                          action="{{ url_for('auth.demo_login', role='student') }}"
+                          class="gradient-portal-form">
+                        <input type="hidden" name="csrf_token"
+                               value="{{ csrf_token() }}">
+                        <button type="submit" class="gradient-portal-card">
+                    {% else %}
+                    <div class="gradient-portal-card">
+                    {% endif %}
+
+                        <span class="gradient-portal-icon student-icon">
+                            <i class="bi bi-mortarboard-fill"></i>
+                        </span>
+                        <span class="gradient-portal-content">
+                            <strong>For Students</strong>
+                            <small>
+                                Discover eligible roles, apply for opportunities,
+                                build your portfolio and track application progress.
+                            </small>
+                            {% if demo_mode %}
+                            <span class="gradient-portal-action">
+                                Explore student portal
+                                <i class="bi bi-arrow-up-right"></i>
+                            </span>
+                            {% endif %}
+                        </span>
+                        {% if demo_mode %}
+                        <i class="bi bi-chevron-right gradient-portal-arrow"></i>
+                    </button>
+                    {% else %}
+                    </div>
+                    {% endif %}
+                    {% if demo_mode %}
+                    </form>
+                    {% endif %}
+
+                    <!-- COMPANY -->
+                    {% if demo_mode %}
+                    <form method="POST"
+                          action="{{ url_for('auth.demo_login', role='company') }}"
+                          class="gradient-portal-form">
+                        <input type="hidden" name="csrf_token"
+                               value="{{ csrf_token() }}">
+                        <button type="submit" class="gradient-portal-card">
+                    {% else %}
+                    <div class="gradient-portal-card">
+                    {% endif %}
+
+                        <span class="gradient-portal-icon company-icon">
+                            <i class="bi bi-building-fill"></i>
+                        </span>
+                        <span class="gradient-portal-content">
+                            <strong>For Recruiters</strong>
+                            <small>
+                                Publish opportunities, discover student talent,
+                                review applications and shortlist candidates.
+                            </small>
+                            {% if demo_mode %}
+                            <span class="gradient-portal-action">
+                                Explore recruiter portal
+                                <i class="bi bi-arrow-up-right"></i>
+                            </span>
+                            {% endif %}
+                        </span>
+                        {% if demo_mode %}
+                        <i class="bi bi-chevron-right gradient-portal-arrow"></i>
+                    </button>
+                    {% else %}
+                    </div>
+                    {% endif %}
+                    {% if demo_mode %}
+                    </form>
+                    {% endif %}
+
+                    <!-- ADMINISTRATOR -->
+                    {% if demo_mode %}
+                    <form method="POST"
+                          action="{{ url_for('auth.demo_login', role='admin') }}"
+                          class="gradient-portal-form">
+                        <input type="hidden" name="csrf_token"
+                               value="{{ csrf_token() }}">
+                        <button type="submit" class="gradient-portal-card">
+                    {% else %}
+                    <div class="gradient-portal-card">
+                    {% endif %}
+
+                        <span class="gradient-portal-icon admin-icon">
+                            <i class="bi bi-shield-lock-fill"></i>
+                        </span>
+                        <span class="gradient-portal-content">
+                            <strong>For Placement Teams</strong>
+                            <small>
+                                Verify companies, review opportunities,
+                                oversee recruitment and monitor placement activity.
+                            </small>
+                            {% if demo_mode %}
+                            <span class="gradient-portal-action">
+                                Explore administrator portal
+                                <i class="bi bi-arrow-up-right"></i>
+                            </span>
+                            {% endif %}
+                        </span>
+                        {% if demo_mode %}
+                        <i class="bi bi-chevron-right gradient-portal-arrow"></i>
+                    </button>
+                    {% else %}
+                    </div>
+                    {% endif %}
+                    {% if demo_mode %}
+                    </form>
+                    {% endif %}
+
+                </div>
+
+                {% if demo_mode %}
+                <div class="gradient-demo-notice">
+                    <i class="bi bi-info-circle-fill"></i>
+                    <span>
+                        <strong>DEMONSTRATION ACCESS</strong>
+                        <small>
+                            Explore the portals using sample accounts.
+                            Demo accounts are read-only and cannot modify records.
+                        </small>
+                    </span>
+                </div>
+                {% endif %}
+
+
+            </section>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <div class="col-12 col-lg-5 order-2">
+            <section class="card border-0 shadow-lg login-card gradient-login-card">
                 <div class="card-body p-4 p-md-5">
+
                     <div class="text-center mb-4">
                         <div class="gradient-login-mark mb-3">
                             <i class="bi bi-layers-half"></i>
                         </div>
-                        <h1 class="fw-bold gradient-text">GRADIENT</h1>
-                        <p class="text-muted">From Potential to Possibility.</p>
-                        <h4 class="mt-4">Welcome back</h4>
-                        <p class="text-muted">Sign in to continue to your portal.</p>
+
+                        <div class="gradient-login-label">WELCOME TO GRADIENT</div>
+                        <h2 class="gradient-login-heading">Sign in to continue</h2>
+                        <p class="text-muted mb-0">
+                            Access your campus career portal.
+                        </p>
                     </div>
 
                     <form method="POST" action="{{ url_for('auth.login') }}">
@@ -23,179 +190,437 @@
                                value="{{ csrf_token() }}">
 
                         <div class="mb-3">
-                            <label for="email" class="form-label">Email address</label>
-                            <input class="form-control form-control-lg"
-                                   type="email" id="email" name="email"
-                                   placeholder="you@example.com" required>
+                            <label for="email" class="form-label">
+                                Email address
+                            </label>
+                            <input
+                                class="form-control form-control-lg"
+                                type="email"
+                                id="email"
+                                name="email"
+                                placeholder="you@example.com"
+                                autocomplete="username"
+                                required>
                         </div>
 
                         <div class="mb-4">
-                            <label for="password" class="form-label">Password</label>
-                            <input class="form-control form-control-lg"
-                                   type="password" id="password" name="password"
-                                   placeholder="Enter your password" required>
+                            <label for="password" class="form-label">
+                                Password
+                            </label>
+                            <input
+                                class="form-control form-control-lg"
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                                required>
                         </div>
 
-                        <button class="btn btn-gradient btn-lg w-100" type="submit">
-                            Sign in <i class="bi bi-arrow-right ms-1"></i>
+                        <button class="btn btn-gradient btn-lg w-100"
+                                type="submit">
+                            Sign in
+                            <i class="bi bi-arrow-right ms-1"></i>
                         </button>
                     </form>
 
-                    <p class="text-center mt-4 mb-0">
-                        New to GRADIENT?
-                        <a href="{{ url_for('auth.register') }}">Create an account</a>
-                    </p>
-                </div>
-            </div>
-        </div>
+                    <div class="gradient-login-register text-center">
+                        <span>New to GRADIENT?</span>
+                        <a href="{{ url_for('auth.register') }}">
+                            Create an account
+                            <i class="bi bi-arrow-up-right"></i>
+                        </a>
+                    </div>
 
-        {% if demo_mode %}
-        <div class="col-12 col-lg-6">
-            <section class="gradient-demo-panel">
-                <div class="d-flex align-items-center gap-2 mb-2">
-                    <span class="gradient-demo-indicator"></span>
-                    <span class="gradient-demo-eyebrow">INTERACTIVE PRODUCT TOUR</span>
-                </div>
+                    <div class="gradient-login-security">
+                        <i class="bi bi-shield-check"></i>
+                        Secure access to your account
+                    </div>
 
-                <h2 class="gradient-demo-heading">
-                    Explore GRADIENT.
-                    <span>Choose your experience.</span>
-                </h2>
-                <p class="text-muted mb-4">
-                    Step inside the three portals and discover how students,
-                    recruiters and placement administrators use one connected platform.
-                </p>
-
-                <div class="gradient-demo-cards">
-                    <form method="POST" action="{{ url_for('auth.demo_login', role='student') }}">
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <button class="gradient-demo-card" type="submit">
-                            <span class="gradient-demo-icon student-icon">
-                                <i class="bi bi-mortarboard-fill"></i>
-                            </span>
-                            <span class="gradient-demo-copy">
-                                <strong>Student Portal</strong>
-                                <small>Explore opportunities, applications, skills and your career profile.</small>
-                                <span class="gradient-demo-link">Explore student view <i class="bi bi-arrow-up-right"></i></span>
-                            </span>
-                            <i class="bi bi-chevron-right gradient-demo-chevron"></i>
-                        </button>
-                    </form>
-
-                    <form method="POST" action="{{ url_for('auth.demo_login', role='company') }}">
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <button class="gradient-demo-card" type="submit">
-                            <span class="gradient-demo-icon company-icon">
-                                <i class="bi bi-building-fill"></i>
-                            </span>
-                            <span class="gradient-demo-copy">
-                                <strong>Company Portal</strong>
-                                <small>Discover student talent, manage opportunities and explore recruitment.</small>
-                                <span class="gradient-demo-link">Explore recruiter view <i class="bi bi-arrow-up-right"></i></span>
-                            </span>
-                            <i class="bi bi-chevron-right gradient-demo-chevron"></i>
-                        </button>
-                    </form>
-
-                    <form method="POST" action="{{ url_for('auth.demo_login', role='admin') }}">
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <button class="gradient-demo-card" type="submit">
-                            <span class="gradient-demo-icon admin-icon">
-                                <i class="bi bi-shield-lock-fill"></i>
-                            </span>
-                            <span class="gradient-demo-copy">
-                                <strong>Administrator Portal</strong>
-                                <small>Explore company verification, moderation and placement analytics.</small>
-                                <span class="gradient-demo-link">Explore admin view <i class="bi bi-arrow-up-right"></i></span>
-                            </span>
-                            <i class="bi bi-chevron-right gradient-demo-chevron"></i>
-                        </button>
-                    </form>
-                </div>
-
-                <div class="gradient-demo-notice mt-3">
-                    <i class="bi bi-info-circle-fill"></i>
-                    <span>
-                        <strong>DEMO MODE · SAMPLE EXPERIENCE</strong>
-                        <small>These accounts use demonstration access and cannot modify records.</small>
-                    </span>
                 </div>
             </section>
         </div>
-        {% endif %}
+
     </div>
 
-    <p class="text-center text-muted mt-4 small">
-        GRADIENT · Unified Campus Engagement and Career Platform
-    </p>
+    <div class="gradient-login-footer">
+        GRADIENT <span>·</span> Discover opportunities. Connect talent. Move careers forward.
+    </div>
 </div>
 
 <style>
-.gradient-login-page { max-width: 1250px; margin: 28px auto; }
-.gradient-login-mark {
-    width: 54px; height: 54px; border-radius: 17px;
-    display: inline-flex; align-items: center; justify-content: center;
-    color: white; font-size: 25px;
-    background: linear-gradient(135deg,#6558e8,#9a65ed);
-    box-shadow: 0 9px 24px rgba(101,88,232,.25);
+.gradient-login-page {
+    max-width: 1320px;
+    margin: 30px auto 20px;
 }
-.gradient-demo-panel {
-    padding: clamp(22px,4vw,42px);
-    border-radius: 25px;
-    background: rgba(255,255,255,.88);
-    border: 1px solid rgba(110,105,170,.13);
-    box-shadow: 0 18px 55px rgba(25,29,65,.08);
+
+.gradient-product-panel {
+    padding: clamp(24px, 3.5vw, 43px);
+    border: 1px solid rgba(110, 105, 170, .13);
+    border-radius: 26px;
+    background: rgba(255, 255, 255, .88);
+    box-shadow: 0 18px 55px rgba(25, 29, 65, .07);
 }
-.gradient-demo-indicator {
-    width: 9px; height: 9px; border-radius: 50%;
-    background: #22b982; box-shadow: 0 0 0 4px rgba(34,185,130,.12);
+
+.gradient-product-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #7568ce;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
 }
-.gradient-demo-eyebrow {
-    font-size: 10px; font-weight: 800; letter-spacing: 1.5px;
-    color: #7669c9;
+
+.gradient-product-dot {
+    width: 9px;
+    height: 9px;
+    flex: 0 0 9px;
+    border-radius: 50%;
+    background: #22b982;
+    box-shadow: 0 0 0 4px rgba(34, 185, 130, .12);
 }
-.gradient-demo-heading {
-    font-size: clamp(27px,3vw,36px); font-weight: 800;
-    letter-spacing: -1.3px; color: #191c38; margin: 12px 0 8px;
+
+.gradient-product-heading {
+    margin: 20px 0 13px;
+    color: #191c38;
+    font-size: clamp(30px, 3.4vw, 43px);
+    font-weight: 800;
+    line-height: 1.13;
+    letter-spacing: -1.8px;
 }
-.gradient-demo-heading span { display: block; color: #7566d9; }
-.gradient-demo-cards { display: grid; gap: 12px; }
-.gradient-demo-cards form { margin: 0; }
-.gradient-demo-card {
-    width: 100%; display: flex; align-items: center; gap: 15px;
-    padding: 17px; text-align: left; border-radius: 17px;
-    border: 1px solid #e9e9f2; background: #fff;
-    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+
+.gradient-product-heading span {
+    display: block;
+    color: #7566d9;
 }
-.gradient-demo-card:hover {
-    transform: translateY(-3px); border-color: #aaa0f0;
-    box-shadow: 0 10px 25px rgba(63,53,130,.09);
+
+.gradient-product-description {
+    max-width: 650px;
+    margin: 0;
+    color: #747991;
+    font-size: 14px;
+    line-height: 1.8;
 }
-.gradient-demo-icon {
-    flex: 0 0 49px; width: 49px; height: 49px;
-    border-radius: 15px; display: flex; align-items: center;
-    justify-content: center; font-size: 21px;
+
+.gradient-product-divider {
+    height: 1px;
+    margin: 25px 0 22px;
+    background: #ececf4;
 }
-.student-icon { color: #6558d9; background: #efedff; }
-.company-icon { color: #168eaa; background: #e8f8fb; }
-.admin-icon { color: #bd8240; background: #fff4e6; }
-.gradient-demo-copy { display: flex; flex-direction: column; flex: 1; gap: 3px; }
-.gradient-demo-copy strong { color: #20223e; font-size: 15px; }
-.gradient-demo-copy small { color: #777b8e; font-size: 12px; line-height: 1.5; }
-.gradient-demo-link { margin-top: 5px; color: #7465d5; font-size: 11px; font-weight: 800; }
-.gradient-demo-chevron { color: #9998ad; }
+
+.gradient-product-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 14px;
+    color: #85869b;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+}
+
+.gradient-product-section-line {
+    height: 1px;
+    flex: 1;
+    background: #ececf4;
+}
+
+.gradient-portal-list {
+    display: grid;
+    gap: 11px;
+}
+
+.gradient-portal-form {
+    margin: 0;
+}
+
+.gradient-portal-card {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 15px;
+    text-align: left;
+    border: 1px solid #e9e9f2;
+    border-radius: 16px;
+    background: #fff;
+    transition: transform .2s ease, border-color .2s ease,
+                box-shadow .2s ease;
+}
+
+button.gradient-portal-card {
+    cursor: pointer;
+}
+
+.gradient-portal-card:hover {
+    transform: translateY(-2px);
+    border-color: #b8aff2;
+    box-shadow: 0 9px 23px rgba(63, 53, 130, .08);
+}
+
+.gradient-portal-icon {
+    width: 46px;
+    height: 46px;
+    flex: 0 0 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    font-size: 20px;
+}
+
+.student-icon {
+    color: #6558d9;
+    background: #efedff;
+}
+
+.company-icon {
+    color: #168eaa;
+    background: #e8f8fb;
+}
+
+.admin-icon {
+    color: #bd8240;
+    background: #fff4e6;
+}
+
+.gradient-portal-content {
+    min-width: 0;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.gradient-portal-content strong {
+    color: #20223e;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.gradient-portal-content small {
+    color: #777b8e;
+    font-size: 11.5px;
+    line-height: 1.55;
+}
+
+.gradient-portal-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 3px;
+    color: #7465d5;
+    font-size: 10.5px;
+    font-weight: 800;
+}
+
+.gradient-portal-arrow {
+    color: #9998ad;
+    font-size: 13px;
+}
+
+.gradient-demo-notice,
+.gradient-live-demo-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    margin-top: 15px;
+    padding: 13px 15px;
+    border-radius: 13px;
+}
+
 .gradient-demo-notice {
-    display: flex; gap: 11px; align-items: flex-start;
-    padding: 13px 15px; border-radius: 13px;
-    background: #f2f0ff; color: #6f62c7;
+    color: #6f62c7;
+    background: #f2f0ff;
 }
-.gradient-demo-notice > i { margin-top: 2px; }
-.gradient-demo-notice span { display: flex; flex-direction: column; gap: 3px; }
-.gradient-demo-notice strong { font-size: 10px; letter-spacing: .7px; }
-.gradient-demo-notice small { color: #73738b; font-size: 11px; }
-@media(max-width:991px) {
-    .gradient-login-page { margin-top: 10px; }
-    .gradient-demo-panel { margin-top: 5px; }
+
+.gradient-demo-notice > i,
+.gradient-live-demo-note > i {
+    margin-top: 2px;
+}
+
+.gradient-demo-notice span {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.gradient-demo-notice strong {
+    font-size: 10px;
+    letter-spacing: .7px;
+}
+
+.gradient-demo-notice small {
+    color: #73738b;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.gradient-live-demo-note {
+    color: #68718b;
+    background: #f6f7fb;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.gradient-live-demo-note > i {
+    color: #7568ce;
+}
+
+.gradient-live-demo-note strong {
+    color: #343852;
+}
+
+.gradient-login-card {
+    overflow: hidden;
+    border-radius: 25px;
+    background: #fff;
+}
+
+.gradient-login-card .card-body {
+    padding-top: 42px !important;
+    padding-bottom: 35px !important;
+}
+
+.gradient-login-mark {
+    width: 58px;
+    height: 58px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 18px;
+    color: #fff;
+    font-size: 26px;
+    background: linear-gradient(135deg, #6558e8, #9a65ed);
+    box-shadow: 0 9px 24px rgba(101, 88, 232, .25);
+}
+
+.gradient-login-label {
+    margin-bottom: 8px;
+    color: #8175d2;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+}
+
+.gradient-login-heading {
+    margin-bottom: 8px;
+    color: #20223e;
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -.7px;
+}
+
+.gradient-login-card .form-label {
+    color: #383b55;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.gradient-login-card .form-control {
+    min-height: 51px;
+    border-color: #e5e6ef;
+    border-radius: 11px;
+    font-size: 14px;
+}
+
+.gradient-login-card .form-control:focus {
+    border-color: #9285eb;
+    box-shadow: 0 0 0 3px rgba(101, 88, 232, .11);
+}
+
+.gradient-login-card .btn-gradient {
+    min-height: 51px;
+    border-radius: 11px;
+    font-weight: 700;
+}
+
+.gradient-login-register {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+    margin-top: 25px;
+    color: #777b8e;
+    font-size: 12px;
+}
+
+.gradient-login-register a {
+    color: #6e60d3;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.gradient-login-register a:hover {
+    text-decoration: underline;
+}
+
+.gradient-login-security {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    margin-top: 24px;
+    padding-top: 17px;
+    border-top: 1px solid #eeeeF4;
+    color: #8b8da0;
+    font-size: 10px;
+}
+
+.gradient-login-security i {
+    color: #22a77b;
+    font-size: 13px;
+}
+
+.gradient-login-footer {
+    padding: 20px 10px 5px;
+    color: #85869a;
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: .2px;
+}
+
+.gradient-login-footer span {
+    padding: 0 4px;
+    color: #9b8cff;
+}
+
+@media (max-width: 991px) {
+    .gradient-login-page {
+        margin-top: 12px;
+    }
+
+    .gradient-product-panel {
+        padding: 25px 20px;
+    }
+
+    .gradient-login-card {
+        max-width: 570px;
+        margin: 0 auto;
+    }
+}
+
+@media (max-width: 575px) {
+    .gradient-product-heading {
+        font-size: 31px;
+    }
+
+    .gradient-portal-card {
+        gap: 11px;
+        padding: 12px;
+    }
+
+    .gradient-portal-icon {
+        width: 41px;
+        height: 41px;
+        flex-basis: 41px;
+        font-size: 18px;
+    }
+
+    .gradient-login-card .card-body {
+        padding: 30px 22px !important;
+    }
 }
 </style>
 {% endblock %}

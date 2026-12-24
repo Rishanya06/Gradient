@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}Recruitment Monitor | GRADIENT{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h2 class="fw-bold mb-1">Recruitment Monitor</h2>
+            <p class="text-muted mb-0">
+                Track recruitment rounds, candidate progress and selection outcomes.
+            </p>
+        </div>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary">
+            Back to Dashboard
+        </a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-muted small mb-1">Total Rounds</p>
+                    <h3 class="fw-bold mb-0">{{ total_rounds }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-muted small mb-1">Candidates Evaluated</p>
+                    <h3 class="fw-bold mb-0">{{ total_candidates }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-muted small mb-1">Passed</p>
+                    <h3 class="fw-bold text-success mb-0">{{ total_passed }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-muted small mb-1">Failed</p>
+                    <h3 class="fw-bold text-danger mb-0">{{ total_failed }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-muted small mb-1">Pending</p>
+                    <h3 class="fw-bold text-warning mb-0">{{ total_pending }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">Recruitment Round Overview</h5>
+        </div>
+
+        <div class="card-body p-0">
+            {% if rows %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="px-3">Opportunity</th>
+                            <th>Company</th>
+                            <th>Round</th>
+                            <th>Position</th>
+                            <th>Candidates</th>
+                            <th>Passed</th>
+                            <th>Failed</th>
+                            <th>Pending</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in rows %}
+                        <tr>
+                            <td class="px-3">
+                                <div class="fw-semibold">
+                                    {{ row.opportunity.title if row.opportunity else 'Opportunity unavailable' }}
+                                </div>
+                            </td>
+
+                            <td>
+                                {% if row.opportunity and row.opportunity.company %}
+                                    {{ row.opportunity.company.company_name
+                                       if row.opportunity.company.company_name is defined
+                                       else row.opportunity.company.name
+                                       if row.opportunity.company.name is defined
+                                       else 'Company' }}
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <span class="fw-semibold">{{ row.round.title }}</span>
+                                {% if row.round.round_type %}
+                                <div class="small text-muted">
+                                    {{ row.round.round_type|replace('_', ' ')|title }}
+                                </div>
+                                {% endif %}
+                            </td>
+
+                            <td>{{ row.round.position }}</td>
+
+                            <td>
+                                <span class="badge bg-secondary">{{ row.total }}</span>
+                            </td>
+
+                            <td>
+                                <span class="badge bg-success">{{ row.passed }}</span>
+                            </td>
+
+                            <td>
+                                <span class="badge bg-danger">{{ row.failed }}</span>
+                            </td>
+
+                            <td>
+                                <span class="badge bg-warning text-dark">{{ row.pending }}</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5 px-3">
+                <h5 class="fw-semibold">No recruitment rounds yet</h5>
+                <p class="text-muted mb-0">
+                    Recruitment round information will appear here once verified companies
+                    create recruitment rounds for their opportunities.
+                </p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <p class="text-muted small mt-3">
+        This dashboard displays recruitment evaluation records associated with your institution.
+    </p>
+
+</div>
+{% endblock %}

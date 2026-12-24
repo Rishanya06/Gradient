@@ -26,3 +26,10 @@ Thumbs.db
 
 # Private student documents - never commit uploaded resumes
 instance/private_uploads/
+# GRADIENT local backups and temporary files
+.gradient-batch-backup/
+.recovery-backup/
+backups/
+*.bak
+gradient_source.zip
+/t
